@@ -44,9 +44,8 @@ continue that branch if it holds current, unmerged work on this task. Old task b
 is merged or abandoned, start from `master` under another name. If the session was given another branch, use that.
 Nothing is committed to `master` directly.
 
-Commit after each subtask with a concise message and no `Co-Authored-By` line. Stage files by name: running
-the backend rewrites `.medusa/types`, a build adds `.medusa/server`, and uploads land in `static/`. None of them
-belongs in a commit.
+Commit after each subtask with a concise message and no `Co-Authored-By` line. Stage files by name: uploads
+land in `static/` in the backend and do not belong in a commit.
 
 Write the tests along with the code. Cover the behaviour the task promises and the ways it can fail; the list
 in `test-strategies.md` is a starting point.

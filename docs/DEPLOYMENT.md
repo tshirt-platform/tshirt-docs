@@ -63,13 +63,17 @@ The store's build needs the same token in `.npmrc` (`read:packages`).
 ### Upgrading Medusa from 2.13 to 2.25
 
 Needs Node 22.22 or newer outside Docker too. The migrations also rewrite existing rows (product option link ids, currency
-codes, reserved quantities, refund status), and going back to the old image does not undo them.
+codes, reserved quantities, refund status). The old image does not run on the migrated database, so rolling back means
+restoring the backup from step 1.
+
+`src/migration-scripts/rank-product-option-values.ts` runs with them and stores the order of sizes and colours, which 2.13
+never saved. Known sizes and colours get their catalogue order. Check products with other options in the admin afterwards.
 
 1. Back up the database.
 2. Deploy the new image. Migrations run on start.
 3. Run `pnpm exec medusa db:sync-links` by hand and select `product_variant_inventory_item`: it widens
    `required_quantity` from `integer` to `numeric`. No row changes value.
-4. Run `pnpm smoke`.
+4. Check the store: product list, a product page, the cart. Run `pnpm smoke` on staging only, since it places a real order.
 
 ## Checklist before going live
 
