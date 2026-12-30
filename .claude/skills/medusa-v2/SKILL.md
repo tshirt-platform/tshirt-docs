@@ -1,12 +1,12 @@
 ---
 name: medusa-v2
-description: Medusa 2.13 conventions and pitfalls in this project — modules, migrations, links, workflows, subscribers, routes, store API pricing. Use when changing tshirt-backend or calling the Medusa store API.
+description: Medusa 2.25 conventions and pitfalls in this project — modules, migrations, links, workflows, subscribers, routes, store API pricing. Use when changing tshirt-backend or calling the Medusa store API.
 ---
 
 # Medusa v2 in `tshirt-backend`
 
 Follow the existing code as the pattern; for anything it does not show, read the installed packages in
-`node_modules/@medusajs` (2.13.1) before relying on memory.
+`node_modules/@medusajs` (2.25.7) before relying on memory.
 
 | Building a | Copy from (`src`) |
 |---|---|
@@ -28,6 +28,9 @@ pnpm exec medusa db:generate printOrder
 pnpm exec medusa db:migrate
 ```
 
+`db:migrate` stops to ask when a link table needs a change it calls unsafe. A script or container has nobody to answer,
+so pass `--execute-safe-links --execute-safe-search` there; those skip the change and leave it for a person.
+
 ## Pitfalls
 
 - **Prices need a region.** Any store query for `calculated_price` fails without `region_id`. Fetch the region first.
@@ -39,6 +42,8 @@ pnpm exec medusa db:migrate
 - **Values are wrapped only inside the workflow definition.** A step receives plain data. Default fields that
   Medusa types as optional, such as an order's `items`.
 - **Code in a workflow definition runs once, at load.** Put logic in steps or `transform`.
-- **zod must stay on v3 here**, while the store uses v4.
+- **zod is v3 in our own schemas**, while the store uses v4. Medusa 2.25 ships its own v4. Our
+  routes parse with the schema themselves; a v3 schema given to `validateAndTransformBody` still validates, but its
+  errors come back as a raw JSON dump.
 - **Events are in-process.** `REDIS_URL` only backs sessions, so a restart between an order and its subscriber
   loses the event.

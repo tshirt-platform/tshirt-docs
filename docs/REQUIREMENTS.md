@@ -41,11 +41,11 @@ sent to a print shop for production.
 ### tshirt-backend
 | Package | Version | Notes |
 |---|---|---|
-| @medusajs/medusa | 2.13.5 | Core backend |
-| @medusajs/framework | 2.13.5 | Workflows, modules SDK |
+| @medusajs/medusa | 2.25.7 | Core backend |
+| @medusajs/framework | 2.25.7 | Workflows, modules SDK |
 | postgresql | 15+ | Database |
 | redis | 7+ | Session, cache |
-| node | 20+ LTS | Runtime requirement |
+| node | 22.22+ | Runtime requirement |
 
 ### Shared
 - `@tshirt-platform/shared` — npm package chứa TypeScript types dùng chung
