@@ -40,7 +40,8 @@ plan as far as it can be known, ask with your recommendation, and wait for the a
 
 Each package is its own git repository, and so is the one holding `docs/`. In every repository you change,
 work on `feat/<task-id>` branched from an up-to-date `master` (the parent task's ID for a subtask), or
-continue that branch if it exists. If the session was given another branch to work on, use that one.
+continue that branch if it holds current, unmerged work on this task. Old task branches were never deleted: if one
+is merged or abandoned, start from `master` under another name. If the session was given another branch, use that.
 Nothing is committed to `master` directly.
 
 Commit after each subtask with a concise message and no `Co-Authored-By` line. Stage files by name: running
@@ -65,7 +66,7 @@ diff against `master` and the acceptance criteria, not your conclusions. It pass
 real defect and no unmet criterion; taste and hypothetical cases don't count.
 
 Fix what it finds, run the affected checks again and have the new diff reviewed. If the second review still
-fails, stop and leave the pull request open for the user.
+fails, push, open the pull request without merging it, and tell the user what still fails.
 
 ## Finish
 
