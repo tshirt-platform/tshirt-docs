@@ -1,270 +1,102 @@
-# Project Setup — New Machine
+---
+name: setup-project
+description: "Set up the whole project on a new machine: repos, Postgres and Redis, dependencies, env files, database, seed. Usage: /setup-project"
+disable-model-invocation: true
+---
 
-Automate full project setup on a fresh machine.
+# Set up the project
 
-## Step 1 — GitHub Authentication
+Get the store, backend and renderer running locally. Check before each step whether it is already done, and never
+overwrite an existing `.env` file or database. If a step fails, fix it or stop there: later steps depend on it.
 
-Check if GitHub credentials are available:
+Never print or store a token. Let the user put it in place.
 
-```bash
-# Check for GITHUB_TOKEN env var
-echo $GITHUB_TOKEN
+## 1. Repositories
 
-# Or check git credential manager
-git credential-manager github list 2>&1
-```
+`tshirt-docs` is the workspace root; `tshirt-backend`, `tshirt-shared`, `tshirt-store` and `tshirt-render`
+(all under `github.com/tshirt-platform`) are cloned inside it, where git ignores them and `docker-compose.yml`
+expects them. Cloud sessions put the five side by side instead. That works too, except that compose cannot build
+`render` and `backend`; run the commands below from the folder that holds the packages.
 
-### If NO credentials found:
-
-Ask the user:
-```
-⚠️ GitHub credentials not found. Choose an option:
-1. Provide a GitHub Personal Access Token (set GITHUB_TOKEN env var)
-2. Let me open the browser to authenticate via GitHub
-
-Which do you prefer? (1 or 2)
-```
-
-**Option 1** — User provides token:
-- Save it for this session: `export GITHUB_TOKEN=<token>`
-
-**Option 2** — Browser auth:
-- Use `mcp__claude-in-chrome` to navigate to `https://github.com/settings/tokens/new`
-- Guide user through creating a PAT with `repo` scope
-- User copies the token manually
-- IMPORTANT: Never enter or handle the token value directly — ask user to set it
-
-### If credentials found:
-```
-✅ GitHub credentials available. Proceeding with clone.
-```
-
-## Step 2 — Clone Repositories
-
-Determine the workspace directory (default: current working directory).
+## 2. Postgres 16 and Redis 7
 
 ```bash
-WORKSPACE=$(pwd)
-ORG="tshirt-platform"
-REPOS=("tshirt-docs" "tshirt-backend" "tshirt-shared" "tshirt-store")
+docker compose up -d postgres redis
 ```
 
-For each repo, check if it already exists:
+Name the services: a bare `up -d` also builds the renderer. Without Docker, use local servers with user and
+password `postgres`, database `tshirt_db`, on ports 5432 and 6379.
+
+## 3. Dependencies
 
 ```bash
-for repo in "${REPOS[@]}"; do
-  if [ -d "$WORKSPACE/$repo" ] || [ -d "$WORKSPACE/$repo/.git" ]; then
-    echo "✅ $repo already exists — pulling latest..."
-    cd "$WORKSPACE/$repo" && git pull
-  else
-    echo "📦 Cloning $repo..."
-    git clone "https://github.com/$ORG/$repo.git" "$WORKSPACE/$repo"
-  fi
-done
+(cd tshirt-shared && pnpm install && pnpm build)
+(cd tshirt-render && python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt)
 ```
 
-**Mapping local folders:**
-- `tshirt-docs` → root files (`.claude/`, `docs/`, `CLAUDE.md`, etc.)
-- `tshirt-backend` → `tshirt-backend/`
-- `tshirt-shared` → `tshirt-shared/`
-- `tshirt-store` → `tshirt-store/`
+`tshirt-backend` and `tshirt-store` install `@tshirt-platform/shared` from GitHub Packages, which needs a token with
+`read:packages` in `~/.npmrc` (see "Releasing" in the root `CLAUDE.md`). With it, run `pnpm install` in both.
 
-**Special handling for tshirt-docs:**
-The `tshirt-docs` repo contains root-level files. Clone it first, then move contents:
-```bash
-# Clone tshirt-docs to temp dir, then copy root files
-git clone "https://github.com/$ORG/tshirt-docs.git" "$WORKSPACE/_tshirt-docs-temp"
-# Copy all files (including hidden) except .git to workspace root
-cp -a "$WORKSPACE/_tshirt-docs-temp/." "$WORKSPACE/"
-rm -rf "$WORKSPACE/_tshirt-docs-temp"
-# Re-init root git pointing to tshirt-docs
-cd "$WORKSPACE" && git init && git remote add origin "https://github.com/$ORG/tshirt-docs.git"
-```
-
-After cloning, verify:
-```
-📦 Clone Summary:
-- tshirt-docs    → ✅ / ❌
-- tshirt-backend → ✅ / ❌
-- tshirt-shared  → ✅ / ❌
-- tshirt-store   → ✅ / ❌
-```
-
-## Step 3 — Docker Services (PostgreSQL + Redis)
-
-Check if Docker is available:
-```bash
-docker --version 2>&1
-docker compose version 2>&1
-```
-
-### If Docker NOT available:
-```
-⚠️ Docker is not installed. Please install Docker Desktop:
-https://www.docker.com/products/docker-desktop/
-Then re-run /setup-project
-```
-STOP here.
-
-### If Docker available:
-
-Check if containers are already running:
-```bash
-docker ps --format '{{.Names}}' | grep -E 'tshirt_postgres|tshirt_redis'
-```
-
-If NOT running, start them:
-```bash
-cd "$WORKSPACE" && docker compose up -d
-```
-
-Wait and verify:
-```bash
-# Wait for PostgreSQL to be ready
-sleep 5
-docker exec tshirt_postgres pg_isready -U postgres
-docker exec tshirt_redis redis-cli ping
-```
-
-Print status:
-```
-🐳 Docker Services:
-- PostgreSQL (tshirt_postgres) → ✅ Ready / ❌ Failed
-- Redis (tshirt_redis)         → ✅ Ready / ❌ Failed
-```
-
-## Step 4 — Install Dependencies
+Without a token (`401`), install the local build in each and put the manifests back. Do this only when
+`package.json` and `pnpm-lock.yaml` have no changes of their own:
 
 ```bash
-# Shared types (build first — other packages depend on it)
-cd "$WORKSPACE/tshirt-shared" && pnpm install && pnpm build
-
-# Backend
-cd "$WORKSPACE/tshirt-backend" && pnpm install
-
-# Frontend
-cd "$WORKSPACE/tshirt-store" && pnpm install
+pnpm add @tshirt-platform/shared@file:../tshirt-shared && git checkout -- package.json pnpm-lock.yaml
 ```
 
-Print status:
-```
-📦 Dependencies:
-- tshirt-shared  → ✅ installed + built
-- tshirt-backend → ✅ installed
-- tshirt-store   → ✅ installed
-```
+## 4. Backend env file, before migrating
 
-## Step 5 — Database Setup
+`tshirt-backend/.env` (`.env.template` there does not fit this project). Generate each secret with
+`openssl rand -hex 32`:
 
-Check if database has been migrated:
-```bash
-docker exec tshirt_postgres psql -U postgres -d tshirt_db -c "SELECT COUNT(*) FROM product" 2>&1
-```
-
-### If DB is empty or migration needed:
-```bash
-cd "$WORKSPACE/tshirt-backend" && npx medusa db:migrate
-```
-
-### Check if data is seeded:
-```bash
-docker exec tshirt_postgres psql -U postgres -d tshirt_db -c "SELECT COUNT(*) FROM product" 2>&1
-```
-
-If count is 0:
-```bash
-cd "$WORKSPACE/tshirt-backend" && pnpm seed
-```
-
-Print status:
-```
-🗄️ Database:
-- Migrations → ✅ Applied
-- Seed data  → ✅ 4 products, Vietnam region, 3 shipping options
-```
-
-## Step 6 — Environment Files
-
-Check if `.env` files exist, create from templates if missing:
-
-**tshirt-backend/.env:**
 ```env
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/tshirt_db
 REDIS_URL=redis://localhost:6379
+JWT_SECRET=<generated>
+COOKIE_SECRET=<generated>
 STORE_CORS=http://localhost:3000
 ADMIN_CORS=http://localhost:9000
 AUTH_CORS=http://localhost:3000,http://localhost:9000
-JWT_SECRET=supersecret
-COOKIE_SECRET=supersecret
+S3_BUCKET_NAME=
+DESIGN_FILE_ORIGINS=http://localhost:9000,http://localhost:3000
+BACKEND_PUBLIC_URL=http://localhost:9000
+RENDER_SERVICE_URL=http://localhost:8001
 ```
 
-**tshirt-store/.env.local:**
+`DESIGN_FILE_ORIGINS` needs both origins: print packages read files from `:9000`, and the unit tests expect `:3000`.
+
+## 5. Database
+
+In `tshirt-backend`:
+
+```bash
+pnpm exec medusa db:migrate
+pnpm seed
+pnpm exec medusa user -e admin@tshirt.vn -p admin123456
+```
+
+The seed creates 4 products, the Vietnam region, 3 shipping rates and a publishable key, but no admin user. The
+login above is for local use only. If the seed fails halfway, recreate the empty database and start this step
+again; a second run over partial data fails. Ask first if the database could hold anything worth keeping.
+
+## 6. Store env file
+
+`tshirt-store/.env.local`, with the key from
+`psql <DATABASE_URL> -tAc "select token from api_key where type='publishable' limit 1"`:
+
 ```env
 NEXT_PUBLIC_MEDUSA_URL=http://localhost:9000
-NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=<get from DB>
+NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY=<key>
 NEXT_PUBLIC_STORE_URL=http://localhost:3000
+RENDER_SERVICE_URL=http://localhost:8001
 ```
 
-For the publishable key, query the database:
-```bash
-docker exec tshirt_postgres psql -U postgres -d tshirt_db -t -c \
-  "SELECT token FROM api_key WHERE type = 'publishable' LIMIT 1"
-```
+## 7. Start and verify
 
-## Step 7 — Verify
+Start the renderer, backend and store as in "Running Locally" in the root `CLAUDE.md`, then check:
 
-Start services and verify everything works:
+- `http://localhost:9000/health`, `http://localhost:8001/health` and `http://localhost:3000/products` answer 200
+- `PUBLISHABLE_KEY=<key> pnpm smoke` in `tshirt-backend` passes
 
-```bash
-# Start backend (background)
-cd "$WORKSPACE/tshirt-backend" && npx medusa develop &
-
-# Wait for backend to start
-sleep 15
-curl -s -o /dev/null -w "%{http_code}" http://localhost:9000/health
-```
-
-If backend is healthy (200):
-```bash
-# Start frontend (background)
-cd "$WORKSPACE/tshirt-store" && pnpm dev &
-
-# Wait for frontend
-sleep 10
-curl -s -o /dev/null -w "%{http_code}" http://localhost:3000
-```
-
-Print final summary:
-```
-🚀 Project Setup Complete!
-
-Services:
-- PostgreSQL    → ✅ localhost:5432
-- Redis         → ✅ localhost:6379
-- Medusa Backend → ✅ localhost:9000
-- Next.js Store  → ✅ localhost:3000
-- Medusa Admin   → ✅ localhost:9000/app
-
-Admin credentials:
-- Email: admin@tshirt.vn
-- Password: admin123456
-
-Next steps:
-- Backend dev:  cd tshirt-backend && pnpm dev
-- Frontend dev: cd tshirt-store && pnpm dev
-- Shared types: cd tshirt-shared && pnpm dev
-```
-
-## Error Handling
-
-If any step fails:
-1. Print the error clearly
-2. Suggest fix
-3. Ask user if they want to retry or skip
-4. Do NOT proceed to later steps if a critical step fails (clone, docker, migrations)
-
-## Rules
-- NEVER handle or store GitHub tokens directly — let user input them
-- NEVER commit `.env` files
-- Always check if a step was already done before re-doing it (idempotent)
-- Use `docker compose` (v2 syntax), not `docker-compose` (v1)
+Report what runs and where, the admin login, and anything skipped. AI analysis of mockup photos stays off until
+`VISION_API_KEY` and `VISION_MODEL` are set in `tshirt-render/.env`.
