@@ -61,6 +61,19 @@ large finished change, not for splitting a task by role.
 - Commit after each subtask — no `Co-Authored-By` in messages
 - After all checks pass → push → create PR to `master` via `gh`
 
+### Merge rule
+Claude merges its own pull request without asking once all of these hold:
+- The checks that apply to the change pass on the head commit, and none of them was skipped
+- An independent review of that same commit passes (see `/dev`). A new commit needs a new review
+- No conflict with `master`, no failing CI, no unresolved comment or requested change from a person
+
+Merge with a merge commit, pinned to the reviewed commit so that a later push cannot slip in:
+`gh api -X PUT repos/tshirt-platform/<repo>/pulls/<n>/merge -f merge_method=merge -f sha=<reviewed-sha>`
+
+When a task spans repositories, merge in dependency order: shared, render, backend, store, docs. If any condition
+fails, leave the pull request open and tell the user which one. This covers merging only: publishing
+`@tshirt-platform/shared` and deploying still need the user.
+
 ### Testing
 Which checks apply to which change, and the exact commands per package, are in `.claude/skills/test-task/SKILL.md`.
 

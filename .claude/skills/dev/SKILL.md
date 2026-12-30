@@ -56,8 +56,14 @@ Read `.claude/skills/test-task/SKILL.md`: it lists the commands per package and 
 task is done when the applicable ones pass, run for real against running services where they need them. Fix what fails at its cause. If something cannot be
 run or fixed here, leave that subtask unticked and report the command and its output.
 
-For a large or risky change, have one subagent that has not seen your reasoning review the finished diff
-against the acceptance criteria. Fix real defects; ignore taste and hypothetical cases. One round is enough.
+## Review
+
+Every pull request gets a review before it merges, by a subagent that has not seen your reasoning. Give it the
+diff against `master` and the acceptance criteria, not your conclusions. It passes when the reviewer finds no
+real defect and no unmet criterion; taste and hypothetical cases don't count.
+
+Fix what it finds, run the affected checks again and have the new diff reviewed. If the second review still
+fails, stop and leave the pull request open for the user.
 
 ## Finish
 
@@ -66,4 +72,5 @@ against the acceptance criteria. Fix real defects; ignore taste and hypothetical
    that is refused, `gh api repos/<owner>/<repo>/pulls`): what changed and why, how it was
    checked with real results, and what is left. For a single subtask, push, and open the pull request only
    when the parent task is complete or the user asks.
-3. Reply with the pull request links, the test results and anything the user must decide.
+3. Merge it when the merge rule in the root `CLAUDE.md` is met. Otherwise leave it open and say which condition failed.
+4. Reply with the pull request links, the test results and anything the user must decide.
