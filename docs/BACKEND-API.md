@@ -98,7 +98,7 @@ A mockup is a photo of a person in a plain shirt, split into layers. Proxied to 
 |---|---|---|
 | GET / POST | `/admin/mockups` | List, or upload (multipart: `image`, `name`, the print's size in mm). The upload is split and its mesh guessed |
 | GET / PATCH / DELETE | `/admin/mockups/:id` | Read, change `name`, `mesh`, `checked`, `away`, `lit`, or remove |
-| PUT | `/admin/mockups/:id/hints` | Corrections circled by the admin: `shirt`, `not_shirt`, `front` outlines. Splits the photo again and keeps the mesh |
+| PUT | `/admin/mockups/:id/hints` | Corrections circled by the admin: `shirt`, `not_shirt`, `front` outlines. Splits the photo again, keeps the mesh and takes back the approval |
 | GET | `/admin/mockups/:id/files/:name` | `cloth`, `plate`, `maps`, `front`, `photo` |
 | GET | `/admin/mockups/:id/sample` | A sample design or the grid on the photo in a garment colour |
 

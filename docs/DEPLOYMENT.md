@@ -33,7 +33,7 @@ starting; in development it prints a warning.
 | `NEXT_PUBLIC_MEDUSA_URL` | backend origin |
 | `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | from the Medusa admin (Settings > Publishable API keys) |
 | `NEXT_PUBLIC_STORE_URL` | the store's own public origin: canonical links, sitemap, Open Graph |
-| `RENDER_SERVICE_URL`, `RENDER_API_KEY` | server-side only, for `/api/preview` |
+| `RENDER_SERVICE_URL`, `RENDER_API_KEY` | server-side only, for `/api/preview` and `/api/mockups` |
 
 The store holds no storage credentials: uploads go to the backend.
 
@@ -88,7 +88,7 @@ never saved. Known sizes and colours get their catalogue order. Check products w
 - [ ] Shipping options and prices exist for the region (the seed creates three flat rates)
 - [ ] Products carry `print_config` (`pnpm exec medusa exec ./src/scripts/backfill-print-config.ts` fills it for existing ones)
 - [ ] Mockups uploaded **and approved** in the admin (Product > Cấu hình in). Without an approved one, previews use the flat drawing
-- [ ] The seven starter mockups install themselves on the first start of `tshirt-render`. Check their photo licences and model releases, and delete what is not cleared; deleted ones do not come back
+- [ ] The seven starter mockups install themselves on the first start of `tshirt-render`. Check their photo licences and model releases, and delete what is not cleared with `DELETE /admin/mockups/:id` (the admin page only takes a photo off one product). Deleted ones do not come back
 - [ ] Coming from the old preview templates: `data/templates` is not read any more. Pick mockups again for every product that lists old ids
 - [ ] `pnpm smoke` passes against staging
 - [ ] A backup has been taken and restored once (see below)
