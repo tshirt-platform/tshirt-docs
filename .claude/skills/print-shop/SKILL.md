@@ -32,6 +32,6 @@ There is no print shop API and there are no webhooks.
   `fetchDesignFile`, which checks `DESIGN_FILE_ORIGINS`. In development that variable must include
   `http://localhost:9000`, or the package route answers 422.
 - Files live at `designs/{designId}/{side}.{png|json|jpg}`. The storefront uploads them through the backend,
-  never straight to the bucket. Limits are in `lib/design-storage/keys.ts` (png 40 MB, json 5 MB, jpg 10 MB).
+  never straight to the bucket. Limits are in `lib/design-storage/keys.ts` (png 80 MB, json 5 MB, jpg 10 MB).
 - A new status or column needs a migration, and a new status also a release of `@tshirt-platform/shared`.
 - There is no admin screen for print jobs yet, only the routes.

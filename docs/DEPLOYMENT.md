@@ -87,7 +87,9 @@ never saved. Known sizes and colours get their catalogue order. Check products w
 - [ ] Publishable API key created in the admin and set in the store's environment
 - [ ] Shipping options and prices exist for the region (the seed creates three flat rates)
 - [ ] Products carry `print_config` (`pnpm exec medusa exec ./src/scripts/backfill-print-config.ts` fills it for existing ones)
-- [ ] Preview templates uploaded in the admin (Product > Print configuration), otherwise previews use the flat rendering
+- [ ] Mockups uploaded **and approved** in the admin (Product > Cấu hình in). Without an approved one, previews use the flat drawing
+- [ ] The seven starter mockups install themselves on the first start of `tshirt-render`. Check their photo licences and model releases, and delete what is not cleared; deleted ones do not come back
+- [ ] Coming from the old preview templates: `data/templates` is not read any more. Pick mockups again for every product that lists old ids
 - [ ] `pnpm smoke` passes against staging
 - [ ] A backup has been taken and restored once (see below)
 
@@ -107,8 +109,8 @@ versioning or a lifecycle rule that keeps deleted objects for 30 days. Designs t
 order are not cleaned up yet: a later job can delete `designs/*` older than N days whose id appears in
 no order.
 
-**Preview templates.** The render service keeps them on its `/data` volume (`tshirt_renderdata`); back that
-volume up too, or re-upload the photos.
+**Mockups.** The render service keeps them on its `/data` volume (`tshirt_renderdata`). Back that volume up
+too: uploading the photos again would lose the meshes, corrections and approvals.
 
 ## Scaling notes
 

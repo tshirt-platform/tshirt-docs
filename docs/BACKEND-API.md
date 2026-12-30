@@ -16,7 +16,7 @@ Stores one file of a saved design. The storefront calls it three times per side.
 |---|---|
 | `designId` | 8-64 characters of `A-Z a-z 0-9 -` (the storefront sends a UUID) |
 | `side` | `front` or `back` |
-| `kind` | `png` (print file, max 40 MB), `jpg` (preview, max 10 MB), `json` (editor scene, max 5 MB) |
+| `kind` | `png` (print file, max 80 MB), `jpg` (preview, max 10 MB), `json` (editor scene, max 5 MB) |
 | Body | the raw bytes. The Content-Type header is ignored; the kind decides it |
 
 The bytes are checked against the kind (PNG or JPEG signature, or a JSON object). The file is named

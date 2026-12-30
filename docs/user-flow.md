@@ -284,14 +284,14 @@ Xuất hiện khi chọn tool Text hoặc click vào text element.
 
 ### Mockup
 - Ghép từ gói mockup nhiều lớp, xem `DESIGN-PIPELINE-SPEC.md` mục 10
-- Đổi màu áo thấy ngay, không tải lại ảnh
+- Đổi giữa các màu sáng, hoặc giữa các màu tối, thấy ngay. Đổi từ sáng sang tối thì tải bộ ảnh áo đen (và ngược lại)
 
 ### "Thêm vào giỏ hàng" Flow
 1. Validate: tất cả elements trong print area
 2. Export PNG theo khổ in, 300 DPI
 3. Export JSON (canvas state)
-4. `POST /api/upload-design` → get presigned URLs
-5. `PUT` PNG và JSON lên S3 via presigned URLs
+4. `PUT /store/designs/{designId}/{side}/{png|json|jpg}` trên backend với nội dung file → nhận `{ url }`
+5. Backend kiểm tra file rồi lưu vào S3/R2; store không giữ khóa lưu trữ
 6. `POST /store/carts/{cartId}/line-items` with metadata:
    ```json
    {
@@ -309,7 +309,7 @@ Xuất hiện khi chọn tool Text hoặc click vào text element.
 
 ### Loading States
 - "Đang xuất thiết kế..." (export PNG/JSON)
-- "Đang tải lên..." (upload to S3)
+- "Đang tải lên..." (upload to backend)
 - "Đang thêm vào giỏ..." (add to cart API)
 - Progress bar hoặc spinner trong CTA button
 

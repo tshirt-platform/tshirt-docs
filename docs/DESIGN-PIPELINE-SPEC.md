@@ -28,7 +28,7 @@ Print area hiện tại (`{x:224,y:153,w:352,h:438}`) là số ước lượng b
 | Hạng mục | Quyết định |
 |---|---|
 | Nguồn sự thật kích thước | **milimet**. Pixel và toạ độ canvas đều dẫn xuất, không hardcode |
-| Khổ in trần (máy) | **279.4 × 355.6 mm** (11×14in) — vừa khổ A3, vừa platen DTG 14×16in |
+| Khổ in trần | Áo thun **350 × 500 mm**. Polo, hoodie **279.4 × 355.6 mm** (11×14in) |
 | Khổ in thực tế | **Dẫn xuất từ số đo áo** (mục 2), trần ở giá trị trên |
 | Một khổ cho mọi size | Có. Tính theo size nhỏ nhất để vừa tất cả size |
 | Độ phân giải in | 300 DPI, sRGB, PNG nền trong suốt |
@@ -62,9 +62,13 @@ Mỗi **product**, nhập bảng số đo theo size (đơn vị cm). Dữ liệu
 
 ### 2.2 Hằng số hệ thống
 
+> Các con số ở mục 2.2 đến 2.4 giờ chỉ áp dụng cho **polo và hoodie**. Áo thun dùng 350 × 500 mm, cách mép cổ 40 mm.
+> Loại áo chọn trong admin (Cấu hình in > Loại áo).
+
 ```ts
-MAX_PRINT_W_MM   = 279.4   // 11in — trần máy
-MAX_PRINT_H_MM   = 355.6   // 14in — trần máy
+// Polo, hoodie. Áo thun: 350 × 500 mm; hằng số thật nằm ở PRINT_CONFIGS trong tshirt-shared
+MAX_PRINT_W_MM   = 279.4   // 11in
+MAX_PRINT_H_MM   = 355.6   // 14in
 PRINT_ASPECT     = 279.4 / 355.6   // 0.7857
 CHEST_USAGE      = 0.55    // % bề rộng thân được phép in
 GAP_BELOW_COLLAR = 50      // mm, khoảng trống giữa mép dưới cổ áo và cạnh trên hình in
@@ -406,7 +410,7 @@ Tất cả đều là **giá trị mặc định an toàn**, không chặn việ
 
 | Hạng mục | Giả định v1 | Thay bằng gì sau này |
 |---|---|---|
-| Giới hạn khổ in | 279.4 × 355.6 mm (vừa DTF A3) | Hỏi xưởng khổ tối đa → sửa 2 hằng số |
+| Giới hạn khổ in | Áo thun 350 × 500 mm, polo và hoodie 279.4 × 355.6 mm | Hỏi xưởng khổ tối đa → sửa `PRINT_CONFIGS` |
 | `GAP_BELOW_COLLAR` | 50 mm | Chuẩn riêng của xưởng, hoặc chỉnh theo thẩm mỹ |
 | `pantone_tcx`, `supplier_code` | `null` | Xin swatch card của NCC vải, ghi mã theo **Pantone TCX** (chuẩn dệt may, dye-on-cotton) |
 | Ảnh mockup | Stock **không có mặt người** | Nâng cấp lên ảnh model có model release nếu cần |
