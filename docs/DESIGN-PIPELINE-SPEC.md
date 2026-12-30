@@ -225,6 +225,8 @@ Bảng 10 màu — `hex` là **màu hiển thị trên màn hình**, chọn theo
 
 ## 4. Phần B — Preview
 
+> Mục này là thiết kế ban đầu. Bản đang chạy dùng gói mockup nhiều lớp, xem mục 10.
+
 ### B1. Luồng (chốt: render sau khi save)
 
 ```
@@ -453,9 +455,29 @@ Nếu sau này cần ảnh model thật: mua ở Adobe Stock / Shutterstock / iS
 | Print area tính trong store | Nằm ở **`@tshirt-platform/shared`** | Admin (backend) cũng cần tính khổ in |
 | Package `@tshirt/shared` | Đổi thành `@tshirt-platform/shared` | GitHub Packages bắt buộc scope trùng tên org |
 | Phiếu sản xuất PDF | **`workorder.html`** (in ra PDF từ trình duyệt) | Tránh thêm thư viện PDF; mọi giá trị được escape |
-| Tách mask bằng `rembg` | GrabCut của OpenCV + cho phép admin tải mask tự vẽ | Không kéo thêm mô hình ML nặng; giới hạn: cần ảnh áo **sáng màu trên nền đơn sắc** |
+| Tách mask bằng `rembg` | Mạng nhỏ (Apache 2.0) + admin khoanh vùng sửa | Tách được người thật, tóc và tay che áo |
 | Cache preview trên S3 | Cache trên đĩa trong service render, khoá theo `hash(artwork)+template+màu+độ rộng` | Đơn giản hơn cho v1 |
 | Trạng thái job | `pending → proof_approved → processing → shipped → delivered`, `cancelled` | Đã bỏ `pending → processing` trực tiếp; `printing/failed` cũ không còn |
 | Thiết kế một mặt | `CartLineItemMetadata.designs[]`, một `PrintJob` cho mỗi mặt in | Thiết kế hai mặt là hai lệnh in |
 
 Bảo mật thêm: URL file trong metadata giỏ hàng do khách sửa được, nên route tải gói file chỉ lấy từ các origin trong `DESIGN_FILE_ORIGINS` (mặc định rỗng ở production).
+
+---
+
+## 10. Gói mockup nhiều lớp (thay cho phần B)
+
+Ảnh người mặc áo trơn được tách thành các lớp. Thiết kế chỉ được đặt lên lớp vải, rồi các lớp ráp lại.
+
+| Lớp | Nội dung |
+|---|---|
+| `cloth` | Vải áo, kéo dài ra ngoài mép |
+| `plate` | Mọi thứ trừ áo, lấp cả phần bị áo che |
+| `maps` | Đường cắt áo, sáng tối, độ cao nếp gấp |
+| `front` | Tóc hoặc tay nằm trên áo |
+
+- Hình in uốn theo lưới 4 hàng × 3 cột (trái, giữa thân, phải), thay cho 4 góc. Người đứng chéo thì hai bên lưới rộng khác nhau.
+- Trình duyệt tự ráp lớp bằng WebGL2. Máy không có WebGL2 thì gọi `POST /render`. Hai nơi dùng cùng công thức: `compose.py` và `lib/mockup/shader.ts`, sửa thì sửa cả hai.
+- Màu sáng và màu tươi dùng ảnh áo trắng. Đen, navy và xám đậm dùng ảnh áo đen.
+- Admin: tải ảnh → khoanh chỗ cắt sai → chỉnh lưới → duyệt.
+- Khổ in áo thun tối đa 35 × 50 cm (4134 × 5906 px ở 300 DPI). Polo và hoodie giữ khổ cũ.
+- 7 mockup có sẵn làm từ ảnh Unsplash và Pexels, chỉ để phát triển. Kiểm tra giấy phép ảnh và model release trước khi bán hàng.

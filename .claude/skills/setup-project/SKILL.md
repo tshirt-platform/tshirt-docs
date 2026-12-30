@@ -98,5 +98,4 @@ Start the renderer, backend and store as in "Running Locally" in the root `CLAUD
 - `http://localhost:9000/health`, `http://localhost:8001/health` and `http://localhost:3000/products` answer 200
 - `PUBLISHABLE_KEY=<key> pnpm smoke` in `tshirt-backend` passes
 
-Report what runs and where, the admin login, and anything skipped. AI analysis of mockup photos stays off until
-`VISION_API_KEY` and `VISION_MODEL` are set in `tshirt-render/.env`.
+Report what runs and where, the admin login, and anything skipped.

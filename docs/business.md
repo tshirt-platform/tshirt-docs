@@ -130,11 +130,11 @@ Khách đặt hàng → Hệ thống gửi file thiết kế đến xưởng in
 
 | Thông số | Giá trị |
 |---|---|
-| Vùng in tối đa (T-shirt) | 30cm × 40cm |
+| Vùng in tối đa (T-shirt) | 35cm × 50cm |
 | Vùng in tối đa (Polo) | 25cm × 30cm (nhỏ hơn do cổ) |
 | Vùng in tối đa (Hoodie) | 28cm × 35cm |
 | Độ phân giải file | 300 DPI |
-| Kích thước export | 3000 × 3000 px |
+| Kích thước export | Theo khổ in ở 300 DPI, áo thun tối đa 4134 × 5906 px |
 | Format file in | PNG (nền trong suốt) |
 | Màu sắc | CMYK (hệ thống tự convert từ RGB) |
 
