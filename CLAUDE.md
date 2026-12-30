@@ -45,52 +45,48 @@ CI and hosting need the same line (`//npm.pkg.github.com/:_authToken=<token>`) w
 
 ## Development Workflow Commands
 
-| Command | Usage | Description |
-|---|---|---|
-| `/setup-project` | `/setup-project` | Clone repos, start Docker, install deps, migrate, seed |
-| `/dev` | `/dev BE01` | Full workflow: check → plan → code → test → fix → update checklist |
-| `/dev-subtask` | `/dev-subtask BE03.2` | Execute a single subtask only |
-| `/plan-task` | `/plan-task FE04` | Plan implementation without coding |
-| `/test-task` | `/test-task BE03` | Run tests and verify acceptance criteria |
-| `/check-status` | `/check-status` or `/check-status BE03` | View task completion status |
+| Command | Description |
+|---|---|
+| `/setup-project` | Set up a machine: repos, Postgres and Redis, dependencies, env files, database, seed |
+| `/plan-task FE04` | Plan a task without changing files |
+| `/dev BE01`, `/dev BE03.2` | Take a task, or one subtask, from plan to tested pull request |
+| `/test-task BE03` | Run the checks that apply to a task and report, without changing code |
+| `/check-status`, `/check-status BE03` | Checklist progress |
 
-### Workflow: `/dev <task-id>`
-```
-/dev BE01
-  → Read CHECKLIST.md → Check if done
-  → Done? → Notify and stop
-  → Not done? → git checkout -b feat/BE01
-  → Plan → Code (commit per subtask) → Write Tests → Verify → Fix loop
-  → Update checklist → git push → gh pr create → Print PR URL
-```
+One session plans, codes and tests a task. Subagents are for wide searches and for the independent review
+of a pull request before it merges, not for splitting a task by role.
 
 ### Git Flow Rules
-- Each task works on branch `feat/<task-id>` (e.g., `feat/BE01`)
+- Each task works on branch `feat/<task-id>` (e.g., `feat/BE01`), in every repository it changes
 - Commit after each subtask — no `Co-Authored-By` in messages
-- After all tests pass → push branch → create PR to `master` via `gh`
+- After all checks pass → push → create PR to `master` via `gh`
 
-### Testing: `/test-task <task-id>` — Smart Auto-Verification
-Test categories are auto-selected based on task type:
+### Merge rule
+Claude merges its own pull request without asking once all of these hold:
+- The checks that apply to the change pass on the head commit, and none of them was skipped
+- An independent review of that same commit passes (see `/dev`). A new commit needs a new review
+- No conflict with `master`, no failing CI, no unresolved comment or requested change from a person
 
-| Task Type | Build | Unit Test | DB Check | API Test | Browser E2E |
-|---|---|---|---|---|---|
-| BE setup (BE01) | ✅ | — | ✅ psql | ✅ api-tester | — |
-| BE data (BE02) | ✅ | ✅ | — | ✅ api-tester | — |
-| BE module (BE03) | ✅ | ✅ | ✅ psql | — | — |
-| BE workflow (BE04) | ✅ | ✅ | — | ✅ api-tester | — |
-| BE routes (BE05) | ✅ | ✅ | — | ✅ api-tester | — |
-| FE setup (FE01) | ✅ | ✅ | — | — | ✅ chrome |
-| FE pages (FE02-08) | ✅ | ✅ | — | — | ✅ chrome |
+Merge with a merge commit, pinned to the reviewed commit so that a later push cannot slip in:
+`gh api -X PUT repos/tshirt-platform/<repo>/pulls/<n>/merge -f merge_method=merge -f sha=<reviewed-sha>`
 
-Tools used:
-- **DB Check**: `Bash` (psql) — verify tables, columns, data
-- **API Test**: `mcp__api-tester` — HTTP requests + response validation
-- **Browser E2E**: `mcp__claude-in-chrome` — navigate, screenshot, click, verify
+When a task spans repositories, check every pull request first and merge in dependency order: shared, render,
+backend, store, docs. If one fails a condition, leave it and everything after it open, and tell the user which
+condition. The docs one ticks the checklist, so it never merges before the code.
+
+If `@tshirt-platform/shared` changed, stop after merging it. The user publishes the new version; then update the
+version and lockfile in the consumers, check and review them again, and merge the rest. A local `file:` install
+hides this: checks pass against code that is not published.
+
+This covers merging only. Publishing and deploying still need the user.
+
+### Testing
+Which checks apply to which change, and the exact commands per package, are in `.claude/skills/test-task/SKILL.md`.
 
 ## Available Skills (Reference)
-- `design-editor` — Fabric.js v7 canvas patterns
-- `medusa-v2` — Medusa.js v2 module/workflow/subscriber patterns
-- `print-shop` — Print shop integration and webhook patterns
+- `design-editor` — scene units, print area, export, saving and reopening designs
+- `medusa-v2` — where to copy patterns from, migrations, pitfalls
+- `print-shop` — print job status flow, print package, design files
 
 ## Task Tracking
 - Master checklist: `docs/CHECKLIST.md`
@@ -124,8 +120,8 @@ Or run it in Docker with the rest: `docker compose up -d render`. Tests: `cd tsh
 - **`x-publishable-api-key` header** is required for all `/store/*` routes. JS SDK handles it automatically; manual testing (api-tester, curl) must set it.
 
 ### Medusa Module System
-- **Custom module `linkable` is empty at import time** — only populated at Medusa boot. Use manual `InputSource` shape when writing `defineLink` for custom modules.
-- **Workflow `WorkflowData` wrappers** — step outputs are wrapped, so downstream step inputs should use optional fields and null-safe defaults.
+- **Custom module `linkable` keys are camelCase** — `PrintOrderModule.linkable.printJob`; `PrintJob` throws "Invalid linkable".
+- **`WorkflowData` wrappers exist only inside the workflow definition** — a step receives plain data.
 
 ### Next.js 16
 - **`params` and `searchParams` are Promises** — must `await` them. Breaking change from Next.js 14/15.
