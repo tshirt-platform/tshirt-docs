@@ -53,10 +53,12 @@ in `test-strategies.md` is a starting point.
 ## Check
 
 Read `.claude/skills/test-task/SKILL.md`: it lists the commands per package and which checks apply to what. The
-task is done when the applicable ones pass, run for real against running services where they need them. Fix what fails at its cause. If something cannot be
-run or fixed here, leave that subtask unticked and report the command and its output.
+task is done when the applicable ones pass, run for real against running services where they need them. Fix what
+fails at its cause. If something cannot be run or fixed here, leave that subtask unticked and report the command and its output.
 
 ## Review
+
+First tick the finished subtasks in `docs/CHECKLIST.md` and commit, so that the review covers every commit.
 
 Every pull request gets a review before it merges, by a subagent that has not seen your reasoning. Give it the
 diff against `master` and the acceptance criteria, not your conclusions. It passes when the reviewer finds no
@@ -67,10 +69,9 @@ fails, stop and leave the pull request open for the user.
 
 ## Finish
 
-1. Tick the finished subtasks in `docs/CHECKLIST.md`.
-2. Push each branch and open a pull request to `master` with `gh pr create` (in cloud sessions, where
+1. Push each branch and open a pull request to `master` with `gh pr create` (in cloud sessions, where
    that is refused, `gh api repos/<owner>/<repo>/pulls`): what changed and why, how it was
    checked with real results, and what is left. For a single subtask, push, and open the pull request only
    when the parent task is complete or the user asks.
-3. Merge it when the merge rule in the root `CLAUDE.md` is met. Otherwise leave it open and say which condition failed.
-4. Reply with the pull request links, the test results and anything the user must decide.
+2. Merge as the merge rule in the root `CLAUDE.md` says. What does not meet it stays open; say which condition failed.
+3. Reply with the pull request links, the test results and anything the user must decide.

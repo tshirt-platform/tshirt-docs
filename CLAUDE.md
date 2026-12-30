@@ -53,8 +53,8 @@ CI and hosting need the same line (`//npm.pkg.github.com/:_authToken=<token>`) w
 | `/test-task BE03` | Run the checks that apply to a task and report, without changing code |
 | `/check-status`, `/check-status BE03` | Checklist progress |
 
-One session plans, codes and tests a task. Subagents are for wide searches and for an independent review of a
-large finished change, not for splitting a task by role.
+One session plans, codes and tests a task. Subagents are for wide searches and for the independent review
+of a pull request before it merges, not for splitting a task by role.
 
 ### Git Flow Rules
 - Each task works on branch `feat/<task-id>` (e.g., `feat/BE01`), in every repository it changes
@@ -70,9 +70,15 @@ Claude merges its own pull request without asking once all of these hold:
 Merge with a merge commit, pinned to the reviewed commit so that a later push cannot slip in:
 `gh api -X PUT repos/tshirt-platform/<repo>/pulls/<n>/merge -f merge_method=merge -f sha=<reviewed-sha>`
 
-When a task spans repositories, merge in dependency order: shared, render, backend, store, docs. If any condition
-fails, leave the pull request open and tell the user which one. This covers merging only: publishing
-`@tshirt-platform/shared` and deploying still need the user.
+When a task spans repositories, check every pull request first and merge in dependency order: shared, render,
+backend, store, docs. If one fails a condition, leave it and everything after it open, and tell the user which
+condition. The docs one ticks the checklist, so it never merges before the code.
+
+If `@tshirt-platform/shared` changed, stop after merging it. The user publishes the new version; then update the
+version and lockfile in the consumers, check and review them again, and merge the rest. A local `file:` install
+hides this: checks pass against code that is not published.
+
+This covers merging only. Publishing and deploying still need the user.
 
 ### Testing
 Which checks apply to which change, and the exact commands per package, are in `.claude/skills/test-task/SKILL.md`.
