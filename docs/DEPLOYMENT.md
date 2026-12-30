@@ -14,7 +14,6 @@ starting; in development it prints a warning.
 |---|---|---|
 | `DATABASE_URL` | yes | Postgres connection string. In production Medusa connects with SSL: a managed database works as it is; for one without SSL (such as the compose container) append `?sslmode=disable` |
 | `REDIS_URL` | production | events and caching |
-| `VISION_API_KEY`, `VISION_MODEL` (render service) | no | switch on AI analysis of mockup photos. Both are needed; no model name is assumed. Put them in `tshirt-render/.env` (git-ignored) or the environment. Each analysed photo is sent to the provider once, so only use photos you may share. `VISION_API_URL` points at another OpenAI-compatible endpoint |
 | `ADMIN_SESSION_TTL_HOURS` | no | admin login lifetime in hours, default 10. Sliding once set. Sessions are kept in Redis, so they survive a backend restart. Development may use up to 720 (e.g. 336); production refuses more than 24 |
 | `JWT_SECRET`, `COOKIE_SECRET` | production | at least 32 characters, not a placeholder. Generate with `openssl rand -hex 32` |
 | `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS` | yes | comma-separated origins. Production refuses `*` and `localhost` |
@@ -34,7 +33,7 @@ starting; in development it prints a warning.
 | `NEXT_PUBLIC_MEDUSA_URL` | backend origin |
 | `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | from the Medusa admin (Settings > Publishable API keys) |
 | `NEXT_PUBLIC_STORE_URL` | the store's own public origin: canonical links, sitemap, Open Graph |
-| `RENDER_SERVICE_URL`, `RENDER_API_KEY` | server-side only, for `/api/preview` |
+| `RENDER_SERVICE_URL`, `RENDER_API_KEY` | server-side only, for `/api/preview` and `/api/mockups` |
 
 The store holds no storage credentials: uploads go to the backend.
 
@@ -88,7 +87,9 @@ never saved. Known sizes and colours get their catalogue order. Check products w
 - [ ] Publishable API key created in the admin and set in the store's environment
 - [ ] Shipping options and prices exist for the region (the seed creates three flat rates)
 - [ ] Products carry `print_config` (`pnpm exec medusa exec ./src/scripts/backfill-print-config.ts` fills it for existing ones)
-- [ ] Preview templates uploaded in the admin (Product > Print configuration), otherwise previews use the flat rendering
+- [ ] Mockups uploaded **and approved** in the admin (Product > Cấu hình in). Without an approved one, previews use the flat drawing
+- [ ] The seven starter mockups install themselves on the first start of `tshirt-render`. Check their photo licences and model releases, and delete what is not cleared with `DELETE /admin/mockups/:id` (the admin page only takes a photo off one product). Deleted ones do not come back
+- [ ] Coming from the old preview templates: `data/templates` is not read any more. Pick mockups again for every product that lists old ids
 - [ ] `pnpm smoke` passes against staging
 - [ ] A backup has been taken and restored once (see below)
 
@@ -108,8 +109,8 @@ versioning or a lifecycle rule that keeps deleted objects for 30 days. Designs t
 order are not cleaned up yet: a later job can delete `designs/*` older than N days whose id appears in
 no order.
 
-**Preview templates.** The render service keeps them on its `/data` volume (`tshirt_renderdata`); back that
-volume up too, or re-upload the photos.
+**Mockups.** The render service keeps them on its `/data` volume (`tshirt_renderdata`). Back that volume up
+too: uploading the photos again would lose the meshes, corrections and approvals.
 
 ## Scaling notes
 

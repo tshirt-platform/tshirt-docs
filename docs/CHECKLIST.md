@@ -180,6 +180,8 @@
 
 ## Phase 7 — Mockup Layer Pipeline
 
+> BE07–BE09, FE10 và FE05.7–10 không làm theo task cũ nữa: gói mockup trong `tshirt-render` và công cụ admin `/admin/mockups` đã thay thế.
+
 ### BE07 — Mockup Template Module → `docs/tasks/be/BE07-mockup-template-module.md`
 - [ ] BE07.1 — MockupTemplate Data Model
 - [ ] BE07.2 — MockupTemplateService
@@ -260,6 +262,8 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 - [x] DP06.1 — Proxy `/admin/mockups*` sang service render (có xác thực, stream upload)
 - [x] DP06.2 — Widget "Cấu hình in" trên trang sản phẩm: số đo, màu, mockup, kéo 4 góc
 - [x] DP06.3 — Xem giao diện widget bằng tay *(qua Chrome DevTools MCP: số đo, khổ in tính được, màu vải, tải ảnh mockup, đặt 4 góc, lưu; cấu hình lưu bền và xem trước dùng ảnh áo thật)*
+
+- [x] DP06.4 — Thay bằng gói mockup nhiều lớp: tải ảnh, khoanh vùng sửa, chỉnh lưới 4 × 3, duyệt
 
 ### DP07 — Save & Preview
 - [x] DP07.1 — Nút Lưu thiết kế, modal xem trước (ảnh mockup hoặc bản phẳng), xác nhận + upload

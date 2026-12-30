@@ -16,7 +16,7 @@ Stores one file of a saved design. The storefront calls it three times per side.
 |---|---|
 | `designId` | 8-64 characters of `A-Z a-z 0-9 -` (the storefront sends a UUID) |
 | `side` | `front` or `back` |
-| `kind` | `png` (print file, max 40 MB), `jpg` (preview, max 10 MB), `json` (editor scene, max 5 MB) |
+| `kind` | `png` (print file, max 80 MB), `jpg` (preview, max 10 MB), `json` (editor scene, max 5 MB) |
 | Body | the raw bytes. The Content-Type header is ignored; the kind decides it |
 
 The bytes are checked against the kind (PNG or JPEG signature, or a JSON object). The file is named
@@ -89,28 +89,24 @@ pending -> proof_approved -> processing -> shipped -> delivered
 An invalid move answers `400` with the reason. The package route only downloads design files from the
 origins in `DESIGN_FILE_ORIGINS`, because a customer can edit the URLs in their cart.
 
-## Admin: preview templates
+## Admin: mockup packages
 
-Proxied to the render service (`tshirt-render`), which has no accounts of its own. Uploads are streamed.
+A mockup is a photo of a person in a plain shirt, split into layers. Proxied to the render service
+(`tshirt-render`), which has no accounts of its own. Uploads are streamed.
 
-| Method | Route |
-|---|---|
-| GET / POST | `/admin/mockups` (POST is multipart: `image`, `name`) |
-| GET / DELETE | `/admin/mockups/:id` |
-| GET | `/admin/mockups/:id/image` |
-| PUT | `/admin/mockups/:id/mask`, `/admin/mockups/:id/occlusion` (multipart) |
-| PUT | `/admin/mockups/:id/quad` (JSON) |
-| PUT | `/admin/mockups/:id/quad/fit` (JSON `{print_width_mm, print_height_mm, top_offset_mm, garment_length_mm}`): puts the print at its true size and proportions, centred, hanging below the shoulder line |
-| PUT | `/admin/mockups/:id/mask/outline`, `/admin/mockups/:id/occlusion/outline` (JSON `{outlines: [[[x,y]...]], refine}`, corners in 0..1): hand-drawn garment area / parts in front of the print, for photos that are not on a plain background. The edge is snapped to the photo |
-| DELETE | `/admin/mockups/:id/occlusion` |
-| GET | `/admin/mockups/:id/anchors`, PUT `/admin/mockups/:id/quad/anchor` | the three reference points (shoulder, left and right chest edge) and placing the print from them; the points are `confirmed` once a person saved them |
-| GET | `/admin/mockups/:id/sample?hex=%23F4F4F0&width=560` | a ready-made sample design on the photo in a garment colour, for the admin |
-| GET | `/admin/mockup-ai` | `{ enabled, model }`: whether AI analysis is switched on |
-| POST | `/admin/mockups/:id/analyze` | body `{print_width_mm, print_height_mm, top_offset_mm, body_width_mm}`. A vision model reads the photo (shirt outline, reference points, turn of the body, what hides the shirt) and the service sets the photo up; the points stay unconfirmed. 503 when AI is off, 422 when the model says the photo cannot be used, 502 when it fails or answers something impossible |
+| Method | Route | Does |
+|---|---|---|
+| GET / POST | `/admin/mockups` | List, or upload (multipart: `image`, `name`, the print's size in mm). The upload is split and its mesh guessed |
+| GET / PATCH / DELETE | `/admin/mockups/:id` | Read, change `name`, `mesh`, `checked`, `away`, `lit`, or remove |
+| PUT | `/admin/mockups/:id/hints` | Corrections circled by the admin: `shirt`, `not_shirt`, `front` outlines. Splits the photo again, keeps the mesh and takes back the approval |
+| GET | `/admin/mockups/:id/files/:name` | `cloth`, `plate`, `maps`, `front`, `photo` |
+| GET | `/admin/mockups/:id/sample` | A sample design or the grid on the photo in a garment colour |
 
-`product.metadata.print_config.mockups` is `{ front: string[], back: string[] }`: template ids in the order the
-storefront shows them (an older single id still reads as a list of one). The photo shows one reference size; its
-body length turns millimetres into pixels for `quad/fit`.
+The files in a package are described in `tshirt-render/README.md`.
+
+`product.metadata.print_config.mockups` is `{ front: string[], back: string[] }`: mockup ids in the order the
+storefront shows them (an older single id still reads as a list of one). Bright colours are shown on
+photos of white shirts, black and navy on photos of black ones, so a product should have both.
 
 ## Health
 

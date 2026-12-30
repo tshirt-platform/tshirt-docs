@@ -8,7 +8,7 @@ Four packages, deployed independently:
 | `tshirt-store/` | Next.js 16 (App Router) | :3000 | Customer-facing storefront |
 | `tshirt-backend/` | Medusa.js v2 | :9000 | E-commerce backend + admin |
 | `tshirt-shared/` | TypeScript + tsup | — | Shared types and print maths (`@tshirt-platform/shared`) |
-| `tshirt-render/` | Python, FastAPI, OpenCV | :8001 | Preview renderer: design onto a garment photo. Internal, never exposed to browsers |
+| `tshirt-render/` | Python, FastAPI, OpenCV | :8001 | Splits photos of people in plain shirts into mockup layers, and renders designs on them. Internal, never exposed to browsers |
 
 ## Shared Coding Rules
 1. TypeScript strict — no `any`, no `@ts-ignore`
@@ -109,7 +109,7 @@ cd tshirt-store && pnpm dev       # :3000
 cd tshirt-shared && pnpm dev
 
 # Terminal 4: Preview renderer (first time: python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt)
-cd tshirt-render && .venv/bin/uvicorn app.main:app --port 8001
+cd tshirt-render && .venv/bin/python -m app.starter && .venv/bin/uvicorn app.main:app --port 8001
 ```
 Or run it in Docker with the rest: `docker compose up -d render`. Tests: `cd tshirt-render && .venv/bin/python -m pytest`.
 

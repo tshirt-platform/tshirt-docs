@@ -278,24 +278,20 @@ Xuất hiện khi chọn tool Text hoặc click vào text element.
 - Click "Xem trước" button trên header của editor
 
 ### Layout
-- Full-screen modal (shadcn Dialog full-screen)
-- Center: Mockup áo thực tế với design được ghép lên
-- Below: Product info (tên áo, màu, size, số lượng, giá)
-- Actions:
-  - "Quay lại chỉnh sửa" → close modal, back to editor
-  - "Thêm vào giỏ hàng" → trigger export + upload + add to cart
+- Toàn màn hình: ảnh người mặc áo có thiết kế, danh sách ảnh (nữ, nam, mặt sau) và áo 3D xoay được
+- Cạnh ảnh: màu, size, số lượng, kích thước hình in, giá
+- "Sửa tiếp" → về editor. "Thêm vào giỏ" → export + upload + add to cart
 
-### Mockup Generation
-- Overlay design PNG (từ canvas export) lên ảnh mockup áo
-- Perspective transform nếu cần (cho realistic look)
-- Hiển thị cả front và back (nếu đã design cả 2 mặt)
+### Mockup
+- Ghép từ gói mockup nhiều lớp, xem `DESIGN-PIPELINE-SPEC.md` mục 10
+- Đổi giữa các màu sáng, hoặc giữa các màu tối, thấy ngay. Đổi từ sáng sang tối thì tải bộ ảnh áo đen (và ngược lại)
 
 ### "Thêm vào giỏ hàng" Flow
 1. Validate: tất cả elements trong print area
-2. Export PNG (3000×3000, 300 DPI)
+2. Export PNG theo khổ in, 300 DPI
 3. Export JSON (canvas state)
-4. `POST /api/upload-design` → get presigned URLs
-5. `PUT` PNG và JSON lên S3 via presigned URLs
+4. `PUT /store/designs/{designId}/{side}/{png|json|jpg}` trên backend với nội dung file → nhận `{ url }`
+5. Backend kiểm tra file rồi lưu vào S3/R2; store không giữ khóa lưu trữ
 6. `POST /store/carts/{cartId}/line-items` with metadata:
    ```json
    {
@@ -313,7 +309,7 @@ Xuất hiện khi chọn tool Text hoặc click vào text element.
 
 ### Loading States
 - "Đang xuất thiết kế..." (export PNG/JSON)
-- "Đang tải lên..." (upload to S3)
+- "Đang tải lên..." (upload to backend)
 - "Đang thêm vào giỏ..." (add to cart API)
 - Progress bar hoặc spinner trong CTA button
 
