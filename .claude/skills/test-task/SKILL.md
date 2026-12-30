@@ -48,8 +48,8 @@ Compare with `master` and report only what is new.
 - Unit tests with mocks have passed here while the real call failed, so a route or page is not checked until it
   has been exercised for real.
 
-Clean up what the checks create in `tshirt-backend`: restore `.medusa/types` with git, and delete `.medusa/server`
-and your own smoke run's folder under `static/designs`. Don't run `pnpm build` in the store while its dev server
+Clean up what the checks create in `tshirt-backend`: your own smoke run's folder under `static/designs`. `.medusa/` is
+generated and ignored by git; on a fresh clone run `pnpm build` before `tsc`, which needs its types. Don't run `pnpm build` in the store while its dev server
 is running; they share `.next`.
 
 ## Browser checks

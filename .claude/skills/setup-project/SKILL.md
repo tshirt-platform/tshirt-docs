@@ -20,6 +20,8 @@ expects them. Cloud sessions put the five side by side instead. That works too, 
 
 ## 2. Postgres 16 and Redis 7
 
+From `tshirt-docs`, where `docker-compose.yml` is:
+
 ```bash
 docker compose up -d postgres redis
 ```
