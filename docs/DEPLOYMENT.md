@@ -86,7 +86,7 @@ never saved. Known sizes and colours get their catalogue order. Check products w
 - [ ] Admin user created (`pnpm medusa user -e <email> -p <password>`) with a strong password
 - [ ] Publishable API key created in the admin and set in the store's environment
 - [ ] Shipping options and prices exist for the region (the seed creates three flat rates)
-- [ ] Products carry `print_config` (`pnpm exec medusa exec ./src/scripts/backfill-print-config.ts` fills it for existing ones)
+- [ ] Products carry `print_config` (`pnpm exec medusa exec ./src/scripts/backfill-print-config.ts` fills it for the products of the seed and adds a print setup where there is none; what an admin set is kept. **Polo fronts become a 9 x 9 cm chest logo**, since the buttons are in the way of a larger print; change it per product if that is not wanted. Products made in the admin are not touched: open each one and save its "Cấu hình in")
 - [ ] Mockups uploaded **and approved** in the admin (Product > Cấu hình in). Without an approved one, previews use the flat drawing
 - [ ] The seven starter mockups install themselves on the first start of `tshirt-render`. Check their photo licences and model releases, and delete what is not cleared with `DELETE /admin/mockups/:id` (the admin page only takes a photo off one product). Deleted ones do not come back
 - [ ] Coming from the old preview templates: `data/templates` is not read any more. Pick mockups again for every product that lists old ids

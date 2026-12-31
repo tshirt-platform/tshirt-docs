@@ -53,7 +53,7 @@ Order tracking without an account.
   be used to find out which orders exist
 - `429` more than 10 attempts in 10 minutes from one address
 
-`print` is `{side, width_mm, height_mm, top_mm}`: size and place of the print on the shirt, or `null` for designs
+`print` is `{side, width_mm, height_mm, top_mm, offset_x_mm}`: size and place of the print frame on the garment, or `null` for designs
 saved without a placement.
 
 Not returned: print-shop file URLs, internal notes, the email. Totals are summed from the lines.
@@ -80,7 +80,7 @@ the shapes are `CartLineItemMetadata` and `DesignAsset` in `@tshirt-platform/sha
 | GET | `/admin/print-orders/:id` | One job |
 | POST | `/admin/print-orders/:id` | Body `{ status, tracking_number?, notes? }`. Moves the job along its status flow |
 | POST | `/admin/print-orders/:id/cancel` | Cancel (only before shipping) |
-| GET | `/admin/print-orders/:id/package` | Zip for the print shop: transparent PNG at print size and 300 DPI, `spec.json`, work order, proof |
+| GET | `/admin/print-orders/:id/package?method=` | Zip for the print shop, made for one print method (below) |
 
 Status flow (a job cannot enter production before the customer's proof is approved):
 
@@ -109,6 +109,27 @@ An order stands where its least advanced printed side stands. Cancelling here st
 Medusa order and its payment stay as they are. "Đã giao" does not capture a cash payment either; that is the
 "Capture payment" button on the order's page.
 
+### The print package
+
+`method` is `dtf`, `dtg`, `screen`, `sublimation` or `vinyl`; anything else answers `400`. Without it the package is
+made for the method the order was placed with, then the product's own, then `dtf`. The files come from
+`POST /print-files` of `tshirt-render`, whose README says what each one holds:
+
+| Method | Files besides `spec.json`, `workorder.html` and the proof |
+|---|---|
+| `dtf`, `dtg` | Artwork cut to its ink, white layer |
+| `screen` | White layer, one plate per ink with registration marks, a PDF of all plates at true size, a composite to look at |
+| `sublimation` | Artwork, already mirrored |
+| `vinyl` | One SVG of cutting lines per colour in millimetres, already mirrored, a composite to look at |
+
+`spec.json` is version 2.0. `print_size_mm` and `placement` describe **the ink itself**, not the frame it was designed
+in; the frame is under `frame`. `below_collar_mm` is measured from the collar edge (a bag's top edge), `top_offset_mm`
+from the highest shoulder point. `warnings` are `{code, value, problem, action}` with Vietnamese texts.
+
+Headers: `X-Package-Warnings` (count) and `X-Package-Files`, which is `original` when no print files could be made
+(renderer down, artwork refused, nothing drawn, or an old order without a recorded size). The package then holds the customer's
+original file and claims no size.
+
 ## Admin: mockup packages
 
 A mockup is a photo of a person in a plain shirt, split into layers. Proxied to the render service
@@ -128,6 +149,26 @@ The files in a package are described in `tshirt-render/README.md`.
 `product.metadata.print_config.mockups` is `{ front: string[], back: string[] }`: mockup ids in the order the
 storefront shows them (an older single id still reads as a list of one). Bright colours are shown on
 photos of white shirts, black and navy on photos of black ones, so a product should have both.
+
+## Print setup of a product
+
+`product.metadata.print_config.print` is set in the "Cấu hình in" box of the product page and decides the frame in the
+design editor and the files a print shop gets:
+
+```json
+{
+  "method": "dtf", "dpi": 300, "min_image_dpi": 150, "min_line_mm": 0.5, "max_colors": null,
+  "frames": { "front": { "width_mm": 264, "height_mm": 292, "top_mm": 50, "offset_x_mm": 0 } }
+}
+```
+
+- A side missing from `frames` is not printed and not offered to customers.
+- `top_mm` starts at the collar edge, or the top edge of a bag. `offset_x_mm` goes right as seen in the picture.
+- One frame serves every size, so it must fit the smallest one (`printSetupProblems` in shared).
+- Products without `print` get a frame worked out from their size chart.
+- `shirt_type` is `tshirt`, `longsleeve`, `polo`, `hoodie`, `tote` or `other` (any flat panel). For the last two the size
+  chart holds width x 2 as `chest` and height as `length` (`panelRow` in shared).
+- A malformed `print` makes the whole `print_config` unusable; it is never replaced by a guess.
 
 ## Health
 
