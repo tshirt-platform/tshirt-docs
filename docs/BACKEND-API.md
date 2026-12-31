@@ -127,7 +127,7 @@ in; the frame is under `frame`. `below_collar_mm` is measured from the collar ed
 from the highest shoulder point. `warnings` are `{code, value, problem, action}` with Vietnamese texts.
 
 Headers: `X-Package-Warnings` (count) and `X-Package-Files`, which is `original` when no print files could be made
-(renderer down, artwork refused, or an old order without a recorded size). The package then holds the customer's
+(renderer down, artwork refused, nothing drawn, or an old order without a recorded size). The package then holds the customer's
 original file and claims no size.
 
 ## Admin: mockup packages
