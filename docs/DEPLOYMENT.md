@@ -101,7 +101,7 @@ never saved. Known sizes and colours get their catalogue order. Check products w
 - [ ] CORS lists only the real store and admin origins
 - [ ] Bucket created; API token limited to that bucket; public access on (r2.dev for testing, a custom domain for production)
 - [ ] Cài đặt > Lưu trữ file: "Kiểm tra kết nối" passes
-- [ ] Exports made before this version deleted from the bucket's `uploads/`: they were readable by anyone with the address
+- [ ] Exports made before this version deleted from the backend's disk (`static/private-*`): they were readable by anyone with the address
 - [ ] Cài đặt > Thanh toán filled in, both test buttons pass, one small real transfer arrives on its order
 - [ ] `RENDER_API_KEY` set on both the render service and its callers; the service is not reachable from the internet
 - [ ] Backend behind exactly one reverse proxy that sets `X-Forwarded-For` (Medusa trusts one hop). With none, or two, the rate limiters see the wrong address

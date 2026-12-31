@@ -271,7 +271,7 @@ Browser                     Medusa                        SePay / ngân hàng
 | 1 | POST | `/store/carts/{id}` | Update shipping address + email |
 | 2 | GET | `/store/shipping-options?cart_id={id}` | Get available shipping methods |
 | 3 | POST | `/store/carts/{id}/shipping-methods` | Set shipping method |
-| 4 | POST | `/store/carts/{id}/payment-sessions` | Initialize payment (COD, deposit or full transfer) |
+| 4 | POST | `/store/payment-collections`, then `/store/payment-collections/{id}/payment-sessions` | Way to pay: `provider_id` from `GET /store/payment-options` |
 | 5 | POST | `/store/carts/{id}/complete` | Finalize order |
 
 ### Cart Complete Response
