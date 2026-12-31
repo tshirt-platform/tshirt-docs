@@ -57,7 +57,7 @@ account; then follow the steps there to connect SePay.
 
 - `POST /webhooks/sepay` must be reachable over HTTPS, and the proxy must pass its body on unchanged (it is signed)
 - The server's clock must be right (NTP): a signature older than five minutes is refused
-- The server needs outgoing access to `userapi.sepay.vn` for the reconciliation every 15 minutes
+- The server needs outgoing access to `userapi.sepay.vn` for the reconciliation every 15 minutes, and to `vietqr.app` for the QR picture
 - Press "Gửi thử" there and at my.sepay.vn, then make one small real transfer
 
 ## Building the backend image
