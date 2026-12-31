@@ -16,7 +16,8 @@ There is no print shop API and there are no webhooks.
 | Status list | `PRINT_JOB_STATUSES` in `@tshirt-platform/shared` |
 | Order to print jobs | `subscribers/`, `workflows/create-print-job.ts`, `workflows/steps/` |
 | Zip, `spec.json`, work order | `modules/print-order/print-package.ts`, `print-spec.ts` |
-| Admin routes | `api/admin/print-orders/` (documented in `docs/BACKEND-API.md`) |
+| Admin routes | `api/admin/print-orders/` per job, `api/admin/print-board/` per order (documented in `docs/BACKEND-API.md`) |
+| Admin page and order widget | `admin/routes/print-orders/`, `admin/widgets/order-print-status.tsx`, `admin/components/print-orders/` |
 | Design upload and storage | `api/store/designs/`, `lib/design-storage/` |
 
 ## Rules that are easy to break
@@ -34,4 +35,6 @@ There is no print shop API and there are no webhooks.
 - Files live at `designs/{designId}/{side}.{png|json|jpg}`. The storefront uploads them through the backend,
   never straight to the bucket. Limits are in `lib/design-storage/keys.ts` (png 80 MB, json 5 MB, jpg 10 MB).
 - A new status or column needs a migration, and a new status also a release of `@tshirt-platform/shared`.
-- There is no admin screen for print jobs yet, only the routes.
+- The admin works on whole orders ("Đơn in"), not on single jobs. An order stands where its least advanced side
+  stands; `lib/print-board/board.ts` decides which jobs a click moves. Change the rules there, not in the page.
+- Marking an order delivered or cancelling its printing does not touch the Medusa payment or order.
