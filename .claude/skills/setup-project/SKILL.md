@@ -60,12 +60,9 @@ STORE_CORS=http://localhost:3000
 ADMIN_CORS=http://localhost:9000
 AUTH_CORS=http://localhost:3000,http://localhost:9000
 S3_BUCKET_NAME=
-DESIGN_FILE_ORIGINS=http://localhost:9000,http://localhost:3000
 BACKEND_PUBLIC_URL=http://localhost:9000
 RENDER_SERVICE_URL=http://localhost:8001
 ```
-
-`DESIGN_FILE_ORIGINS` needs both origins: print packages read files from `:9000`, and the unit tests expect `:3000`.
 
 ## 5. Database
 

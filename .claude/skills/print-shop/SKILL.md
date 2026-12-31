@@ -32,8 +32,8 @@ There is no print shop API and there are no webhooks.
 - One line item without design data makes the workflow throw, and the subscriber only logs it: the order
   succeeds with no print jobs. Look in the backend log when jobs are missing.
 - Design URLs come from cart metadata, which a customer can edit. Download them only through
-  `fetchDesignFile`, which checks `DESIGN_FILE_ORIGINS`. In development that variable must include
-  `http://localhost:9000`, or the package route answers 422.
+  `fetchDesignFile`. It accepts the shop's own storage, present and former, by itself; `DESIGN_FILE_ORIGINS` only adds other
+  origins. The package route answers 422 for anything else.
 - Files live at `designs/{designId}/{side}.{png|json|jpg}`. The storefront uploads them through the backend,
   never straight to the bucket. Limits are in `lib/design-storage/keys.ts` (png 80 MB, json 5 MB, jpg 10 MB).
 - The size a shop prints is that of the ink (`report.ink_mm`), never the design frame: a 15 cm line of text in a

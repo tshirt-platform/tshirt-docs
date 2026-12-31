@@ -167,13 +167,13 @@ original file and claims no size.
 |---|---|---|
 | GET | `/admin/storage-settings` | where files go now, former places; never returns the secret |
 | PUT | `/admin/storage-settings` | `provider`, `endpoint` (or the account id for R2), `bucket`, `region`, `public_url`, `access_key_id`, `secret_access_key` (empty keeps the stored one), `force` |
-| POST | `/admin/storage-settings/check` | writes, reads, lists, opens through the public address and deletes a test file. Always `200` with `test {ok, steps, problem}` |
+| POST | `/admin/storage-settings/check` | writes, reads, lists, opens through the public address and deletes a test file. `200` with `test {ok, steps, problem}`, also when the test fails |
 | DELETE | `/admin/storage-settings` | back to the environment variables |
 | DELETE | `/admin/storage-settings/former` | `{address}`: stop reading from a former bucket. `removable` only says that it can be removed here: nobody checks the orders, and those with files there can no longer be printed |
 | GET | `/admin/private-files/:name` | an export or import file. `404` expired, `410` unreadable, `502` storage down |
 
-`400` carries one message per field. `PUT` answers `409` when the test fails (without `force`) or someone else saved
-meanwhile, and `DELETE` does in production when the environment names no bucket.
+`400` carries one message per field. `PUT` and both `DELETE` routes answer `409` when someone else saved meanwhile. So does
+`PUT` when the test fails without `force`, and `DELETE /admin/storage-settings` in production when the environment names no bucket.
 
 ## Admin: ready-made designs
 
