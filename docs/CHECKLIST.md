@@ -68,6 +68,7 @@
 - [x] BE05.5 — Admin Middleware
 - [x] BE05.6 — Zod Schemas
 - [x] BE05.7 — Link PrintJob to Order
+- [x] BE05.8 — Trang admin "Đơn in" *(duyệt, in, giao, sửa mã vận đơn, huỷ theo cả đơn; kèm khung "In áo" trong trang chi tiết đơn)*
 
 ---
 
@@ -158,6 +159,7 @@
 - [x] FE08.3 — Order Details
 - [x] FE08.4 — Status Mapping *(theo trạng thái print job của mỗi mặt in)*
 - [x] FE08.5 — Order Lookup (No Auth) *(mã đơn + email; email không nằm trong URL)*
+- [x] FE08.6 — Cảnh 3D theo trạng thái đơn *(xưởng, giao hàng, nhận áo; áo trong cảnh mang đúng màu và hình khách đặt; máy không có WebGL hoặc bật giảm chuyển động thì hiện thanh tiến độ)*
 
 ### FE09 — Polish & UX → [`docs/tasks/fe/FE09-polish.md`](tasks/fe/FE09-polish.md)
 - [x] FE09.1 — Error Boundary

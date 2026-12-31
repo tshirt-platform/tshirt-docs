@@ -28,10 +28,11 @@ The bytes are checked against the kind (PNG or JPEG signature, or a JSON object)
 - `429` more than 60 uploads in 10 minutes from one address (`Retry-After` says when to retry)
 - `502` the bucket refused or was unreachable
 
-### `GET /store/designs/:designId/:side/json`
+### `GET /store/designs/:designId/:side/:kind`
 
-Returns the editor scene JSON, so a design can be reopened without any CORS rule on the bucket.
-Images are not served through this route: `png` and `jpg` answer `404`.
+`json` returns the editor scene, so a design can be reopened without any CORS rule on the bucket. `png` returns
+the print file; the storefront shrinks it on its own server (`/api/design-art/...`) for the 3D order page.
+Knowing the random design id is what gives access. `jpg` answers `404`: previews are read from their own URL.
 
 ### `POST /store/order-lookup`
 
@@ -44,13 +45,16 @@ Order tracking without an account.
 `order` is the number shown to the customer (`#12` or `12`) or the full id (`order_01...`).
 
 - `200 { "order": { ... } }` with `id`, `display_id`, `created_at`, `currency_code`, `items[]`
-  (`title`, `quantity`, `unit_price`, `thumbnail`, `designs[] {side, image_url}`, `garment`),
+  (`title`, `quantity`, `unit_price`, `thumbnail`, `designs[] {side, image_url, print}`, `garment`),
   `subtotal`, `shipping_total`, `total`, `shipping_address`, `payment {method, status}`, `note`,
   `jobs[] {id, order_item_id, side, status, tracking_number}`
 - `400` malformed input
 - `404` no order matches. **A wrong number and a wrong email get the same answer**, so the endpoint cannot
   be used to find out which orders exist
 - `429` more than 10 attempts in 10 minutes from one address
+
+`print` is `{side, width_mm, height_mm, top_mm}`: size and place of the print on the shirt, or `null` for designs
+saved without a placement.
 
 Not returned: print-shop file URLs, internal notes, the email. Totals are summed from the lines.
 
@@ -88,6 +92,22 @@ pending -> proof_approved -> processing -> shipped -> delivered
 
 An invalid move answers `400` with the reason. The package route only downloads design files from the
 origins in `DESIGN_FILE_ORIGINS`, because a customer can edit the URLs in their cart.
+
+### Print board (whole orders)
+
+Behind the "Đơn in" admin page (`/app/print-orders`) and the "In áo" box on an order's own page. The routes
+above work on one printed side; these work on all sides of an order.
+
+| Method | Route | Does |
+|---|---|---|
+| GET | `/admin/print-board?status=&q=&offset=&limit=` | Orders with their print jobs, newest first. `q` finds an order number, name, phone, email or tracking number, with or without accents. Returns `{ orders, count, counts, offset, limit }` |
+| GET | `/admin/print-board/:orderId` | One order; `jobs` is empty when it has no print jobs |
+| POST | `/admin/print-board/:orderId` | Body `{ status, tracking_number?, notes? }`. Moves the jobs standing just before `status`, in one write. `cancelled` takes the whole order or nothing |
+| PUT | `/admin/print-board/:orderId/tracking` | Body `{ tracking_number }`. Corrects the number while the order is on its way; an empty one clears it |
+
+An order stands where its least advanced printed side stands. Cancelling here stops the printing only: the
+Medusa order and its payment stay as they are. "Đã giao" does not capture a cash payment either; that is the
+"Capture payment" button on the order's page.
 
 ## Admin: mockup packages
 
