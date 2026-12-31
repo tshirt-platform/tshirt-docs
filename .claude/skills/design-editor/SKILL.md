@@ -29,10 +29,13 @@ description: How the Fabric.js design editor works — scene units, print area, 
   Text in older scenes is an `IText` without styles: ask `isLettering` first.
 - A template is a lock-up, not lines of plain text under one another: pieces of different sizes that sit in each
   other, starting some 5 cm under the collar. `inksFor` changes colours that would vanish on a fabric.
-- The print area is not a constant. It is derived from the garment's measurements (`derivePrintArea` in
-  `@tshirt-platform/shared`) and differs per product and side; always take it from the `layout`.
+- The print area is not a constant. It is the frame set for the product in the admin, or else derived from its
+  measurements (`derivePrintArea` in `@tshirt-platform/shared`). Size, ratio, sideways offset and DPI differ per
+  product and side: always take them from the `layout`. `derivePrintArea` throws for a side that is not printed, so
+  ask `printableSides` first.
+- Only the T-shirt has photographs. Every other product is drawn from `garmentDrawing` in shared.
 - The scene is 800 units wide across the print area, with the area's top-left corner at the origin. Zoom is only
-  the viewport. Export multiplies by `layout.multiplier` to reach 300 DPI, so sizes are never 3000x3000.
+  the viewport. Export multiplies by `layout.multiplier` to reach the product's DPI, so sizes are never 3000x3000.
 - Fabric 7 places objects by their centre by default. Set `originX: "left"` and `originY: "top"` when positioning by corner.
 - The garment drawing, print frame and clip paths are rebuilt by `applyScene`. Use `isUserObject` to tell the
   customer's objects from helpers, and `serializeCanvas` / `restoreCanvas` instead of raw `toJSON` / `loadFromJSON`.

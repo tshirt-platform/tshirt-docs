@@ -15,7 +15,9 @@ There is no print shop API and there are no webhooks.
 | Model, status rules (`VALID_TRANSITIONS`) | `modules/print-order/models/print-job.ts`, `modules/print-order/service.ts` |
 | Status list | `PRINT_JOB_STATUSES` in `@tshirt-platform/shared` |
 | Order to print jobs | `subscribers/`, `workflows/create-print-job.ts`, `workflows/steps/` |
-| Zip, `spec.json`, work order | `modules/print-order/print-package.ts`, `print-spec.ts` |
+| Zip, `spec.json`, work order | `modules/print-order/print-package.ts`, `print-spec.ts`, `work-order*.ts` |
+| Files per print method | `POST /print-files` in `tshirt-render/app/printing`, called from `modules/print-order/render-files.ts` |
+| Print setup of a product (frame, method, quality) | `print_config.print`, types and checks in `@tshirt-platform/shared` `src/print/print-setup.ts`, admin in `admin/components/print-config/` |
 | Admin routes | `api/admin/print-orders/` per job, `api/admin/print-board/` per order (documented in `docs/BACKEND-API.md`) |
 | Admin page and order widget | `admin/routes/print-orders/`, `admin/widgets/order-print-status.tsx`, `admin/components/print-orders/` |
 | Design upload and storage | `api/store/designs/`, `lib/design-storage/` |
@@ -34,6 +36,12 @@ There is no print shop API and there are no webhooks.
   `http://localhost:9000`, or the package route answers 422.
 - Files live at `designs/{designId}/{side}.{png|json|jpg}`. The storefront uploads them through the backend,
   never straight to the bucket. Limits are in `lib/design-storage/keys.ts` (png 80 MB, json 5 MB, jpg 10 MB).
+- The size a shop prints is that of the ink (`report.ink_mm`), never the design frame: a 15 cm line of text in a
+  35 cm frame was once handed over as 35 cm.
+- An order remembers its method and collar height in the placement. Orders placed before shared 1.3.0 do not, so
+  keep the fallbacks.
+- The backend refuses a renderer answer with an unknown file kind or warning code and hands out the original
+  instead. Release the backend before the renderer when adding one.
 - A new status or column needs a migration, and a new status also a release of `@tshirt-platform/shared`.
 - The admin works on whole orders ("Đơn in"), not on single jobs. An order stands where its least advanced side
   stands; `lib/print-board/board.ts` decides which jobs a click moves. Change the rules there, not in the page.

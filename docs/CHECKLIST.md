@@ -279,6 +279,15 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 - [x] DP08.3 — Gói file: artwork theo tên chuẩn, proof, `spec.json`, `workorder.html`; chặn SSRF
 - [x] DP08.4 — Workflow tạo print job chạy với đơn thật trong DB (đơn 2 mặt và mục kiểu cũ)
 
+### DP09 — Khung in và kiểu in theo từng sản phẩm
+- [x] DP09.1 — Shared 1.3.0: loại sản phẩm (thêm áo dài tay, túi vải, tấm phẳng), khung từng mặt, kiểu in, chất lượng in, hình vẽ phẳng đúng tỉ lệ
+- [x] DP09.2 — Admin: kéo khung trên hình sản phẩm, chọn kiểu in và chất lượng, chép cấu hình giữa các sản phẩm; seed túi vải
+- [x] DP09.3 — Store: khung, hình sản phẩm, mặt in và cảnh báo theo cấu hình của sản phẩm
+- [x] DP09.4 — Render `POST /print-files`: file cho DTF, DTG, in lụa, chuyển nhiệt, decal
+- [x] DP09.5 — Gói file theo kiểu in, phiếu A4 ghi cỡ và vị trí của chính hình in
+- [ ] DP09.6 — Nhờ xưởng mở file bằng phần mềm của họ và in thử từng kiểu
+- [ ] DP09.7 — In tay áo, in tràn áo, thêu
+
 ---
 
 ### Parallel Tracks
