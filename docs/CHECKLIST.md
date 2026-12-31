@@ -121,10 +121,7 @@
 - [x] FE05.4 — Preview Modal
 - [x] FE05.5 — Add to Cart Flow
 - [x] FE05.6 — Validation Before Export
-- [ ] FE05.7 — Mockup API Client
-- [ ] FE05.8 — Extended MockupConfig
-- [ ] FE05.9 — Enhanced Mockup Renderer (alpha, silhouette, polygon)
-- [ ] FE05.10 — Dynamic Config Merge in PreviewModal
+- FE05.7–10 (mockup trong màn xem trước): bỏ, đã có gói mockup của `tshirt-render`, xem DP05 và DP06
 
 ---
 
@@ -142,10 +139,10 @@
 ### FE07 — Checkout → [`docs/tasks/fe/FE07-checkout.md`](tasks/fe/FE07-checkout.md)
 - [x] FE07.1 — Checkout Page
 - [x] FE07.2 — Shipping Form *(Tỉnh → Phường/Xã: Việt Nam bỏ cấp Quận/Huyện từ 1/7/2025)*
-- [x] FE07.3 — Payment Method Selection *(VNPay hiện "Sắp ra mắt")*
+- [x] FE07.3 — Payment Method Selection *(COD, đặt cọc, chuyển khoản đủ; hiện theo cài đặt của cửa hàng)*
 - [x] FE07.4 — Order Summary (Checkout) *(ô mã giảm giá là placeholder)*
 - [x] FE07.5 — Checkout Submission (COD)
-- [ ] FE07.6 — Checkout Submission (VNPay) — Future
+- [x] FE07.6 — Checkout Submission (chuyển khoản qua SePay) *(chưa thử với tài khoản SePay thật, xem DP10.7)*
 - [x] FE07.7 — Success Page *(nút "Theo dõi đơn hàng" chờ FE08)*
 - [x] FE07.8 — Zod Schemas
 
@@ -180,38 +177,10 @@
 
 ---
 
-## Phase 7 — Mockup Layer Pipeline
+## Mockup Layer Pipeline (BE07–BE09, FE10): bỏ
 
-> BE07–BE09, FE10 và FE05.7–10 không làm theo task cũ nữa: gói mockup trong `tshirt-render` và công cụ admin `/admin/mockups` đã thay thế.
-
-### BE07 — Mockup Template Module → `docs/tasks/be/BE07-mockup-template-module.md`
-- [ ] BE07.1 — MockupTemplate Data Model
-- [ ] BE07.2 — MockupTemplateService
-- [ ] BE07.3 — Module Definition + Register + Migration
-
-### BE08 — Mockup Processing Pipeline → `docs/tasks/be/BE08-mockup-processing-pipeline.md`
-- [ ] BE08.1 — Claude Vision Analysis Step
-- [ ] BE08.2 — Generate Shadow Layer Step
-- [ ] BE08.3 — Background Removal Step (Replicate rembg)
-- [ ] BE08.4 — Generate Alpha + Silhouette Masks Step
-- [ ] BE08.5 — Generate Overlay Layer Step (Replicate SAM)
-- [ ] BE08.6 — Generate Displacement Map Step
-- [ ] BE08.7 — Upload Layers to S3 Step + S3 Util
-- [ ] BE08.8 — Process Mockup Workflow (orchestration)
-
-### BE09 — Mockup Admin API Routes → `docs/tasks/be/BE09-mockup-admin-api.md`
-- [ ] BE09.1 — POST /admin/mockup-templates/analyze
-- [ ] BE09.2 — GET /admin/mockup-templates (list)
-- [ ] BE09.3 — GET /admin/mockup-templates/:id
-- [ ] BE09.4 — PATCH /admin/mockup-templates/:id/print-area
-- [ ] BE09.5 — GET /store/mockup-templates (public)
-- [ ] BE09.6 — Middleware + Validators
-
-### FE10 — Admin Mockup Management (Medusa Admin) → `docs/tasks/fe/FE10-admin-mockup-management.md`
-- [ ] FE10.1 — Mockup Templates List Page (admin route)
-- [ ] FE10.2 — Upload + Analyze Flow
-- [ ] FE10.3 — Mockup Detail Page (Layers/PrintArea/Preview tabs)
-- [ ] FE10.4 — Print Area Polygon Editor Component
+Kế hoạch cũ tách lớp ảnh bằng Replicate trong backend. Không làm nữa: `tshirt-render` tách lớp, còn admin
+quản lý ảnh mockup qua `/admin/mockups`. Xem DP05 và DP06.
 
 ---
 
@@ -225,10 +194,6 @@ Phase 1 (Foundation)
          │              │
          │              ▼
          └──▶ FE04 ──▶ FE05 ──▶ FE06 ──▶ FE07 ──▶ FE08
-
-Phase 7 (Mockup Pipeline)
-  BE05 ──▶ BE07 ──▶ BE08 ──▶ BE09 ──▶ FE10
-                                  └──▶ FE05.7-10
 ```
 
 ## Phase 7 — Design Pipeline → [`docs/DESIGN-PIPELINE-SPEC.md`](DESIGN-PIPELINE-SPEC.md)
@@ -288,16 +253,24 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 - [ ] DP09.6 — Nhờ xưởng mở file bằng phần mềm của họ và in thử từng kiểu
 - [ ] DP09.7 — In tay áo, in tràn áo, thêu
 
+### DP10 — Bán hàng: lưu trữ, mẫu, thanh toán, trang sản phẩm
+- [x] DP10.1 — Admin Cài đặt > Lưu trữ file: nối R2 hoặc S3, kiểm tra trước khi lưu, khoá được mã hoá trong DB
+- [x] DP10.2 — Admin Mẫu thiết kế: thêm, sửa, nhân bản, xếp thứ tự, ẩn, chọn sản phẩm; mẫu chữ và mẫu ảnh
+- [x] DP10.3 — SePay: đặt cọc hoặc trả đủ, mã QR, webhook, đối soát, xử lý giao dịch không khớp, chặn in khi chưa có tiền
+- [x] DP10.4 — Store: trang danh sách và trang chi tiết sản phẩm (lọc, màu, size, bảng số đo, mẫu hợp với sản phẩm)
+- [x] DP10.5 — Store: sửa lỗi lưu nháp
+- [ ] DP10.6 — Nối R2 thật và chạy "Kiểm tra kết nối"
+- [ ] DP10.7 — Nối tài khoản SePay thật, chuyển thử một khoản nhỏ, quét QR bằng app ngân hàng
+- [ ] DP10.8 — Dựng staging, thử trên điện thoại thật
+
 ---
 
 ### Parallel Tracks
 - **BE track**: BE01 → BE02 → BE03 → BE04 → BE05 → BE06
 - **FE pages track**: FE01 → FE02 → FE03 → FE09
 - **FE editor track**: FE01 → FE04 → FE05 → FE06 → FE07 → FE08
-- **Mockup pipeline**: BE07 → BE08 → BE09 → FE10 + FE05.7-10
 - FE03 + FE04 can run in parallel after FE01
 - BE track + FE track can run in parallel
-- FE10 + FE05.7-10 can run in parallel after BE09
 
 ---
 
@@ -306,10 +279,9 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 | Category | Tasks | Subtasks |
 |---|---|---|
 | Backend (BE01–BE06) | 6 | 39 |
-| Backend Mockup (BE07–BE09) | 3 | 17 |
-| Frontend (FE01–FE09) | 9 | 67 |
-| Frontend Mockup (FE10) | 1 | 4 |
-| **Total** | **19** | **127** |
+| Frontend (FE01–FE09) | 9 | 71 |
+| Design pipeline (DP01–DP10) | 10 | 42 |
+| **Total** | **25** | **152** |
 
 | Phase | Tasks | Description |
 |---|---|---|
@@ -319,4 +291,4 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 | Phase 4 | FE04, FE05 | Design editor — core feature |
 | Phase 5 | FE06, FE07 | Checkout — cart, payment |
 | Phase 6 | FE08, FE09, BE06 | Polish — tracking, UX, testing |
-| Phase 7 | BE07–BE09, FE05.7-10, FE10 | Mockup layer pipeline — auto-generate layers, admin CMS |
+| Phase 7 | DP01–DP10 | Design pipeline — print area, mockups, print files, storage, templates, payment |

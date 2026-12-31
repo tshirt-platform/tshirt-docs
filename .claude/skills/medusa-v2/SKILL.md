@@ -47,3 +47,5 @@ so pass `--execute-safe-links --execute-safe-search` there; those skip the chang
   errors come back as a raw JSON dump.
 - **Events are in-process.** `REDIS_URL` only backs sessions, so a restart between an order and its subscriber
   loses the event.
+- `medusa build` silently leaves out every path with a folder named `test`. Never call a route folder that; `pnpm build` fails when a
+  route is missing from the output.

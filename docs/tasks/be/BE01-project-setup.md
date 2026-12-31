@@ -35,7 +35,7 @@ Cấu hình Medusa backend, database, cơ bản.
 
 ### BE01.5 — Payment Provider Setup
 - [ ] Manual payment provider (COD) — built-in
-- [ ] VNPay provider (future — placeholder)
+- [ ] SePay providers: deposit and full transfer
 
 ### BE01.6 — Admin User
 - [ ] Create admin user: `pnpm medusa user -e admin@tshirt.vn -p [password]`
