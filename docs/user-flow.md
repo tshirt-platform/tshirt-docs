@@ -288,7 +288,7 @@ Xuất hiện khi chọn tool Text hoặc click vào text element.
 
 ### "Thêm vào giỏ hàng" Flow
 1. Validate: tất cả elements trong print area
-2. Export PNG theo khổ in, 300 DPI
+2. Export PNG theo khung và DPI của sản phẩm (mặc định 300)
 3. Export JSON (canvas state)
 4. `PUT /store/designs/{designId}/{side}/{png|json|jpg}` trên backend với nội dung file → nhận `{ url }`
 5. Backend kiểm tra file rồi lưu vào S3/R2; store không giữ khóa lưu trữ

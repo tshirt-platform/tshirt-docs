@@ -326,6 +326,8 @@ order_1001/
 ```
 
 ### C5. `spec.json`
+> Bản 1.0 dưới đây là thiết kế ban đầu. Bản đang chạy là 2.0, xem "The print package" trong `BACKEND-API.md`.
+
 ```jsonc
 {
   "spec_version": "1.0",
