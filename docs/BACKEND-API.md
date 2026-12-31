@@ -121,6 +121,7 @@ A mockup is a photo of a person in a plain shirt, split into layers. Proxied to 
 | PUT | `/admin/mockups/:id/hints` | Corrections circled by the admin: `shirt`, `not_shirt`, `front` outlines. Splits the photo again, keeps the mesh and takes back the approval |
 | GET | `/admin/mockups/:id/files/:name` | `cloth`, `plate`, `maps`, `front`, `photo` |
 | GET | `/admin/mockups/:id/sample` | A sample design or the grid on the photo in a garment colour |
+| GET | `/admin/mockups/:id/checks` | What would make a print look stuck on this photo: `[{ code, level, value }]`, `level` is `good`, `weak` or `bad`. The admin page asks twice before it approves a photo with a `bad` one |
 
 The files in a package are described in `tshirt-render/README.md`.
 
