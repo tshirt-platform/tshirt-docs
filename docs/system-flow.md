@@ -244,55 +244,24 @@ designs/a1b2c3d4-e5f6/back.json
 ### Sequence: Shipping → Payment → Complete
 
 ```
-Browser                          Medusa API              VNPay Gateway
-  │                                   │                       │
-  │ POST /store/carts/{id}            │                       │
-  │ { shipping_address: {...},        │                       │
-  │   email: "..." }                  │                       │
-  │──────────────────────────────────▶│                       │
-  │◀──────────────────────────────────│                       │
-  │                                   │                       │
-  │ POST /store/carts/{id}/           │                       │
-  │      shipping-methods             │                       │
-  │ { option_id: "so_xxx" }           │                       │
-  │──────────────────────────────────▶│                       │
-  │◀──────────────────────────────────│                       │
-  │                                   │                       │
-  │ ┌─── IF COD ──────────────────────────────────────────┐   │
-  │ │                                 │                    │   │
-  │ │ POST /store/carts/{id}/         │                    │   │
-  │ │      payment-sessions           │                    │   │
-  │ │ { provider_id: "manual" }       │                    │   │
-  │ │────────────────────────────────▶│                    │   │
-  │ │◀───────────────────────────────│                    │   │
-  │ │                                 │                    │   │
-  │ │ POST /store/carts/{id}/complete │                    │   │
-  │ │────────────────────────────────▶│                    │   │
-  │ │◀───────────────────────────────│                    │   │
-  │ │ { type: "order", order }        │                    │   │
-  │ │ → Navigate to /checkout/success │                    │   │
-  │ └─────────────────────────────────────────────────────┘   │
-  │                                   │                       │
-  │ ┌─── IF VNPay ────────────────────────────────────────┐   │
-  │ │                                 │                    │   │
-  │ │ POST /store/carts/{id}/         │                    │   │
-  │ │      payment-sessions           │                    │   │
-  │ │ { provider_id: "vnpay" }        │                    │   │
-  │ │────────────────────────────────▶│                    │   │
-  │ │◀───────────────────────────────│                    │   │
-  │ │ { payment_url: "https://..." }  │                    │   │
-  │ │                                 │                    │   │
-  │ │ → Redirect to VNPay            │                    │   │
-  │ │─────────────────────────────────────────────────────▶│  │
-  │ │                                 │                    │   │
-  │ │ ◀── User completes payment ─────────────────────────│   │
-  │ │ Callback: /checkout/success?    │                    │   │
-  │ │          vnp_ResponseCode=00    │                    │   │
-  │ │                                 │                    │   │
-  │ │ POST /store/carts/{id}/complete │                    │   │
-  │ │────────────────────────────────▶│                    │   │
-  │ │◀───────────────────────────────│                    │   │
-  │ └─────────────────────────────────────────────────────┘   │
+Browser                     Medusa                        SePay / ngân hàng
+  │ địa chỉ, cách giao         │                                 │
+  │───────────────────────────▶│                                 │
+  │ GET /store/payment-options │                                 │
+  │───────────────────────────▶│ các cách trả tiền đang bật      │
+  │ payment-sessions, complete │                                 │
+  │───────────────────────────▶│ tạo đơn                         │
+  │                            │                                 │
+  │ COD: /checkout/success     │                                 │
+  │                            │                                 │
+  │ Cọc hoặc trả đủ:           │                                 │
+  │ /orders/{id}/payment (QR)  │ job in ở "Chờ chuyển khoản"     │
+  │ khách quét mã, chuyển tiền ─────────────────────────────────▶│
+  │                            │◀── POST /webhooks/sepay ────────│
+  │                            │ ghép theo mã đơn trong nội dung │
+  │ hỏi lại định kỳ            │ ghi nhận tiền, mở cho in        │
+  │◀───────────────────────────│                                 │
+  │ "Đã nhận tiền"             │ mỗi 15 phút: đối soát qua API ─▶│
 ```
 
 ### Checkout Steps (API sequence)
@@ -302,7 +271,7 @@ Browser                          Medusa API              VNPay Gateway
 | 1 | POST | `/store/carts/{id}` | Update shipping address + email |
 | 2 | GET | `/store/shipping-options?cart_id={id}` | Get available shipping methods |
 | 3 | POST | `/store/carts/{id}/shipping-methods` | Set shipping method |
-| 4 | POST | `/store/carts/{id}/payment-sessions` | Initialize payment (COD or VNPay) |
+| 4 | POST | `/store/carts/{id}/payment-sessions` | Initialize payment (COD, deposit or full transfer) |
 | 5 | POST | `/store/carts/{id}/complete` | Finalize order |
 
 ### Cart Complete Response
@@ -317,16 +286,6 @@ Browser                          Medusa API              VNPay Gateway
     shipping_address: {...},
     total: 350000,
     // ...
-  }
-}
-
-// Requires action (e.g., VNPay redirect)
-{
-  type: "cart",
-  cart: {
-    payment_session: {
-      data: { payment_url: "https://vnpay.vn/..." }
-    }
   }
 }
 ```
@@ -565,10 +524,10 @@ Browser                     S3                    Next.js API          Medusa AP
 │  ├── Incoming: POST /webhooks/print-shop (status updates)   │
 │  └── Retry: 3 attempts, exponential backoff (1s, 4s, 16s)  │
 ├────────────────────────────────────────────────────────────┤
-│  VNPay Gateway (Future)                                     │
-│  ├── Payment initiation via Medusa payment provider         │
-│  ├── Redirect flow                                          │
-│  └── IPN callback for payment confirmation                  │
+│  SePay (chuyển khoản)                                      │
+│  ├── Webhook: POST /webhooks/sepay (HMAC hoặc API key)     │
+│  ├── Đối soát: đọc giao dịch từ userapi.sepay.vn           │
+│  └── Khoá nhập ở admin, Cài đặt > Thanh toán               │
 └────────────────────────────────────────────────────────────┘
 ```
 

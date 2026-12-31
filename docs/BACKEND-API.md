@@ -27,12 +27,13 @@ The bytes are checked against the kind (PNG or JPEG signature, or a JSON object)
 - `413` too large (also enforced while streaming, so a false `Content-Length` does not help)
 - `429` more than 60 uploads in 10 minutes from one address (`Retry-After` says when to retry)
 - `502` the bucket refused or was unreachable
+- `503` no storage has been set up (production)
 
 ### `GET /store/designs/:designId/:side/:kind`
 
 `json` returns the editor scene, so a design can be reopened without any CORS rule on the bucket. `png` returns
 the print file; the storefront shrinks it on its own server (`/api/design-art/...`) for the 3D order page.
-Knowing the random design id is what gives access. `jpg` answers `404`: previews are read from their own URL.
+Knowing the random design id is what gives access. More than 600 reads in 10 minutes from one address get `429`. `jpg` answers `404`: previews are read from their own URL.
 
 ### `POST /store/order-lookup`
 
@@ -46,7 +47,7 @@ Order tracking without an account.
 
 - `200 { "order": { ... } }` with `id`, `display_id`, `created_at`, `currency_code`, `items[]`
   (`title`, `quantity`, `unit_price`, `thumbnail`, `designs[] {side, image_url, print}`, `garment`),
-  `subtotal`, `shipping_total`, `total`, `shipping_address`, `payment {method, status}`, `note`,
+  `subtotal`, `shipping_total`, `total`, `shipping_address`, `payment {method: cod|deposit|full, status, transfer}` (`transfer` is `null` or `{waiting, due, received, missing, on_delivery, to_return}`), `note`,
   `jobs[] {id, order_item_id, side, status, tracking_number}`
 - `400` malformed input
 - `404` no order matches. **A wrong number and a wrong email get the same answer**, so the endpoint cannot
@@ -57,6 +58,31 @@ Order tracking without an account.
 saved without a placement.
 
 Not returned: print-shop file URLs, internal notes, the email. Totals are summed from the lines.
+
+### `GET /store/design-templates?product_id=`
+
+The shop's ready-made designs for a product (all of them without `product_id`). `400` for a malformed id. Cached for 20 seconds.
+
+`200 { "design_templates": [{ id, name, kind, cloth, lines, picture, thumb_version }] }`. `lines` is set for lettering, `picture
+{width, height, version}` for pictures. The files are at `GET /store/design-templates/:id/picture?v=` and `/thumb?v=`.
+
+### `GET /store/payment-options`
+
+`200 { "payment_options": [{ id: cod|deposit|full, provider_id, percent }] }`: the ways to pay the shop has switched on.
+
+### `GET /store/transfer-payments/:orderId`
+
+What the payment page shows. `200 { "payment": { order_id, display_id, plan, status, total, due, received, missing, on_delivery,
+to_return, transfer } }`, with `status` one of `waiting`, `partial`, `paid`, `canceled`. `transfer {bank, account, holder, memo, amount,
+qr_url}` is `null` when nothing is to be paid. `404` for an order not paid by transfer, `429` above 900 reads in 10 minutes.
+
+## Webhook: SePay
+
+`POST /webhooks/sepay` receives bank transactions. Signed with `X-SePay-Signature: sha256=HMAC(key, "{timestamp}.{body}")` and
+`X-SePay-Timestamp` (at most five minutes old), or `Authorization: Apikey <key>`.
+
+`200 {"success": true}` stored or seen before, `400` malformed, `401` not signed, `413` above 64 KB, `500` try again. Id `0` is SePay's
+test and is not stored. A transaction is matched by the order's code in its memo.
 
 ## Storefront (standard Medusa)
 
@@ -91,7 +117,7 @@ pending -> proof_approved -> processing -> shipped -> delivered
 ```
 
 An invalid move answers `400` with the reason. The package route only downloads design files from the
-origins in `DESIGN_FILE_ORIGINS`, because a customer can edit the URLs in their cart.
+shop's own storage, present and former, and the origins in `DESIGN_FILE_ORIGINS`, because a customer can edit the URLs in their cart.
 
 ### Print board (whole orders)
 
@@ -129,6 +155,47 @@ from the highest shoulder point. `warnings` are `{code, value, problem, action}`
 Headers: `X-Package-Warnings` (count) and `X-Package-Files`, which is `original` when no print files could be made
 (renderer down, artwork refused, nothing drawn, or an old order without a recorded size). The package then holds the customer's
 original file and claims no size.
+
+## Admin: storage
+
+| Method | Route | Action |
+|---|---|---|
+| GET | `/admin/storage-settings` | where files go now, former places; never returns the secret |
+| PUT | `/admin/storage-settings` | `provider`, `endpoint` (or the account id for R2), `bucket`, `region`, `public_url`, `access_key_id`, `secret_access_key` (empty keeps the stored one), `force` |
+| POST | `/admin/storage-settings/test` | writes, reads, lists and deletes a test file |
+| DELETE | `/admin/storage-settings` | back to the environment variables |
+| DELETE | `/admin/storage-settings/former` | `{address}`: forget a former place that no order uses (`removable`) |
+| GET | `/admin/private-files/:name` | an export or import file. `404` expired, `410` unreadable, `502` storage down |
+
+`400` carries one message per field. `409` when the test fails, or when someone else saved meanwhile.
+
+## Admin: ready-made designs
+
+| Method | Route | Action |
+|---|---|---|
+| GET, POST | `/admin/design-templates` | list, add (at most 200) |
+| POST, DELETE | `/admin/design-templates/:id` | change, delete |
+| PUT | `/admin/design-templates/order` | `{ids}` |
+| POST | `/admin/design-templates/files?use=picture\|thumb` | raw bytes: picture 10 MB and 200-5000 px a side, thumb 1 MB and 1000 px |
+| GET | `/admin/design-templates/:id/files/picture`, `/thumb` | the files |
+
+An empty product list means every product. Lettering has 1 to 8 lines: `text` (1-60), `font`, `color`, `width` (60-800), `y` (40-800), and
+optionally `outline`, `block`, `band`, `x` (±360), `maxHeight` (20-800), `curve` (±100), `spacing` (0-300), `angle` (±90), `worn`. A new
+font goes in both `DESIGN_FONTS` (store) and `TEMPLATE_FONTS` (backend).
+
+## Admin: bank transfers
+
+| Method | Route | Action |
+|---|---|---|
+| GET, POST | `/admin/transfers/settings` | ways to pay, deposit percentage, bank account, SePay keys (never returned) |
+| POST | `/admin/transfers/test` | send a signed test to the webhook |
+| POST | `/admin/transfers/sync` | reconcile now |
+| GET | `/admin/transfers/transactions?filter=open\|matched\|all&offset&limit` | bank transactions |
+| POST | `/admin/transfers/transactions/:id` | `action`: `assign` (with `order`), `set_aside`, `same_money`, `more_money` |
+| POST | `/admin/print-board/:orderId/payment` | `{action:"received", total, note}` or `{action:"returned", amount, note}` |
+
+The print board counts these orders under `waiting_payment`. Moving one on answers `400` until its money has arrived; `cod_total` is
+what is left to collect on delivery.
 
 ## Admin: mockup packages
 

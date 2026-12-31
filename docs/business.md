@@ -103,7 +103,10 @@ Khách đặt hàng → Hệ thống gửi file thiết kế đến xưởng in
 | Phương thức | Mô tả | Phí |
 |---|---|---|
 | COD | Thanh toán khi nhận hàng | Miễn phí |
-| VNPay | Chuyển khoản online (ATM, Visa, MasterCard, QR) | Miễn phí |
+| Đặt cọc | Chuyển khoản trước một phần (mặc định 50%, đổi được trong admin), trả nốt khi nhận hàng | Miễn phí |
+| Chuyển khoản đủ | Quét mã QR, SePay báo tiền về và đơn tự được xác nhận | Miễn phí |
+
+Mỗi cách bật tắt riêng ở Cài đặt > Thanh toán. Đơn chuyển khoản chỉ được in sau khi tiền về.
 
 ---
 
@@ -202,7 +205,7 @@ Order Placed
 - Basic order tracking
 
 ### Phase 2 — Payment & Polish (tuần 5-6)
-- VNPay integration
+- Chuyển khoản qua SePay: đặt cọc hoặc trả đủ
 - Mobile responsive
 - Loading states + error handling
 - Email notifications (order confirmation, shipped)
@@ -230,5 +233,5 @@ Order Placed
 | File thiết kế lỗi khi in | Đổi trả, mất chi phí | Validate trước export, preview chính xác |
 | Xưởng in quá tải | Giao hàng trễ | Multi-vendor, buffer time trong SLA |
 | S3 downtime | Không upload được | Retry logic, fallback thông báo |
-| VNPay gateway lỗi | Mất đơn | COD fallback, retry payment |
+| SePay không báo tiền về | Đơn chờ mãi | Đối soát mỗi 15 phút, nhân viên xác nhận tay, vẫn còn COD |
 | Canvas crash trên mobile | UX tệ | ErrorBoundary, progressive enhancement |

@@ -373,10 +373,11 @@ Xuất hiện khi chọn tool Text hoặc click vào text element.
 | Method | Description |
 |---|---|
 | COD | Thanh toán khi nhận hàng — default selected |
-| VNPay | Thanh toán online qua VNPay — redirect to VNPay gateway |
+| Đặt cọc | Chuyển trước một phần (mặc định 50%), trả nốt khi nhận hàng |
+| Chuyển khoản đủ | Quét mã QR ngay sau khi đặt |
 
 - Radio button group để chọn
-- VNPay: hiển thị logo VNPay + note "Bạn sẽ được chuyển đến VNPay để thanh toán"
+- Chỉ hiện những cách cửa hàng đang bật; đặt cọc ghi rõ chuyển trước bao nhiêu, trả nốt bao nhiêu
 
 #### 6.3 Order Summary (Right sidebar)
 - List cart items (thumbnail, name, qty, price)
@@ -393,10 +394,10 @@ Xuất hiện khi chọn tool Text hoặc click vào text element.
 4. If COD:
    - `POST /store/carts/{id}/complete`
    - Navigate to `/checkout/success?orderId=[id]`
-5. If VNPay:
-   - Create payment session
-   - Redirect to VNPay gateway
-   - VNPay callback → complete cart → redirect to success
+5. If deposit or full transfer:
+   - `POST /store/carts/{id}/complete`
+   - Navigate to `/orders/[id]/payment`: QR, số tài khoản, nội dung chuyển khoản
+   - The page turns to "Đã nhận tiền" once SePay reports the transfer
 
 ### Error Handling
 - Field-level validation errors (inline, real-time on blur)

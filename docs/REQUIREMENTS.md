@@ -85,7 +85,7 @@ sent to a print shop for production.
 
 ### Step 5 — Checkout
 - Điền thông tin giao hàng (tên, SĐT, địa chỉ)
-- Chọn phương thức thanh toán: VNPay / COD
+- Chọn cách trả tiền: COD, cọc trước rồi trả nốt khi nhận, hoặc chuyển khoản đủ (SePay)
 - Xác nhận đơn hàng
 
 ### Step 6 — Order confirmed
@@ -358,6 +358,6 @@ PRINT_SHOP_API_KEY=
 3. **tshirt-store / lib layer** — `env.ts`, `medusa.ts`, `s3.ts`, `design.store.ts`, canvas utils
 4. **Design Editor** — `DesignCanvas`, `ToolBar`, `LayerPanel`, `TextEditor`, `ImageUploader`, `PreviewModal`
 5. **Store pages** — Landing, Product listing, Product detail, Design page
-6. **Checkout flow** — Cart, Checkout form, VNPay integration, Success page
+6. **Checkout flow** — Cart, Checkout form, chuyển khoản qua SePay, Success page
 7. **Admin** — Print order management trong Medusa Admin
 8. **Polish** — Loading states, error boundaries, mobile responsive, animations

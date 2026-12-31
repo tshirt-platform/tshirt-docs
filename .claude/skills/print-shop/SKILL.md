@@ -45,4 +45,6 @@ There is no print shop API and there are no webhooks.
 - A new status or column needs a migration, and a new status also a release of `@tshirt-platform/shared`.
 - The admin works on whole orders ("Đơn in"), not on single jobs. An order stands where its least advanced side
   stands; `lib/print-board/board.ts` decides which jobs a click moves. Change the rules there, not in the page.
+- An order paid by transfer waits under "Chờ chuyển khoản" and cannot be printed until its money is in. `lib/transfer` decides
+  that; every new way of moving a job must ask it.
 - Marking an order delivered or cancelling its printing does not touch the Medusa payment or order.

@@ -139,10 +139,10 @@
 ### FE07 — Checkout → [`docs/tasks/fe/FE07-checkout.md`](tasks/fe/FE07-checkout.md)
 - [x] FE07.1 — Checkout Page
 - [x] FE07.2 — Shipping Form *(Tỉnh → Phường/Xã: Việt Nam bỏ cấp Quận/Huyện từ 1/7/2025)*
-- [x] FE07.3 — Payment Method Selection *(VNPay hiện "Sắp ra mắt")*
+- [x] FE07.3 — Payment Method Selection *(COD, đặt cọc, chuyển khoản đủ; hiện theo cài đặt của cửa hàng)*
 - [x] FE07.4 — Order Summary (Checkout) *(ô mã giảm giá là placeholder)*
 - [x] FE07.5 — Checkout Submission (COD)
-- [ ] FE07.6 — Checkout Submission (VNPay) — Future
+- [x] FE07.6 — Checkout Submission (chuyển khoản qua SePay) *(chưa thử với tài khoản SePay thật, xem DP10.7)*
 - [x] FE07.7 — Success Page *(nút "Theo dõi đơn hàng" chờ FE08)*
 - [x] FE07.8 — Zod Schemas
 
@@ -253,6 +253,16 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 - [ ] DP09.6 — Nhờ xưởng mở file bằng phần mềm của họ và in thử từng kiểu
 - [ ] DP09.7 — In tay áo, in tràn áo, thêu
 
+### DP10 — Bán hàng: lưu trữ, mẫu, thanh toán, trang sản phẩm
+- [x] DP10.1 — Admin Cài đặt > Lưu trữ file: nối R2 hoặc S3, kiểm tra trước khi lưu, khoá được mã hoá trong DB
+- [x] DP10.2 — Admin Mẫu thiết kế: thêm, sửa, nhân bản, xếp thứ tự, ẩn, chọn sản phẩm; mẫu chữ và mẫu ảnh
+- [x] DP10.3 — SePay: đặt cọc hoặc trả đủ, mã QR, webhook, đối soát, xử lý giao dịch không khớp, chặn in khi chưa có tiền
+- [x] DP10.4 — Store: trang danh sách và trang chi tiết sản phẩm (lọc, màu, size, bảng số đo, mẫu hợp với sản phẩm)
+- [x] DP10.5 — Store: sửa lỗi lưu nháp
+- [ ] DP10.6 — Nối R2 thật và chạy "Kiểm tra kết nối"
+- [ ] DP10.7 — Nối tài khoản SePay thật, chuyển thử một khoản nhỏ, quét QR bằng app ngân hàng
+- [ ] DP10.8 — Dựng staging, thử trên điện thoại thật
+
 ---
 
 ### Parallel Tracks
@@ -270,8 +280,8 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 |---|---|---|
 | Backend (BE01–BE06) | 6 | 39 |
 | Frontend (FE01–FE09) | 9 | 71 |
-| Design pipeline (DP01–DP09) | 9 | 34 |
-| **Total** | **24** | **144** |
+| Design pipeline (DP01–DP10) | 10 | 42 |
+| **Total** | **25** | **152** |
 
 | Phase | Tasks | Description |
 |---|---|---|
@@ -281,4 +291,4 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 | Phase 4 | FE04, FE05 | Design editor — core feature |
 | Phase 5 | FE06, FE07 | Checkout — cart, payment |
 | Phase 6 | FE08, FE09, BE06 | Polish — tracking, UX, testing |
-| Phase 7 | DP01–DP09 | Design pipeline — print area, mockups, print files |
+| Phase 7 | DP01–DP10 | Design pipeline — print area, mockups, print files, storage, templates, payment |

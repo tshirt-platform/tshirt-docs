@@ -17,13 +17,16 @@ starting; in development it prints a warning.
 | `ADMIN_SESSION_TTL_HOURS` | no | admin login lifetime in hours, default 10. Sliding once set. Sessions are kept in Redis, so they survive a backend restart. Development may use up to 720 (e.g. 336); production refuses more than 24 |
 | `JWT_SECRET`, `COOKIE_SECRET` | production | at least 32 characters, not a placeholder. Generate with `openssl rand -hex 32` |
 | `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS` | yes | comma-separated origins. Production refuses `*` and `localhost` |
-| `S3_BUCKET_NAME` | production | without it, design files go to `./static`, which a deploy wipes |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | with a bucket | R2 API token scoped to the bucket, Object Read & Write |
+| `SETTINGS_ENCRYPTION_KEY` | no | encrypts the bucket and SePay keys entered in the admin. As strong as `JWT_SECRET`; a weak one stops production. Falls back to `JWT_SECRET`. Changing the one in use means entering those keys again, and makes the exports of the last day unreadable |
+| `S3_BUCKET_NAME` | no | the bucket is normally chosen in the admin (Cài đặt > Lưu trữ file), which wins over this variable. The `S3_*` and `AWS_*` ones are the fallback. With neither, production refuses uploads |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | with a bucket | R2 API token scoped to the bucket, Object Read & Write (listing is needed for the clean-up) |
 | `AWS_REGION` | with a bucket | `auto` for R2 |
 | `S3_ENDPOINT` | R2 only | `https://<account-id>.r2.cloudflarestorage.com` |
-| `S3_PUBLIC_URL` | with `S3_ENDPOINT` | where files are served from: r2.dev URL or custom domain, no trailing slash |
-| `DESIGN_FILE_ORIGINS` | production | comma-separated origins the print package may download design files from. Include `S3_PUBLIC_URL`'s origin |
-| `BACKEND_PUBLIC_URL` | development | builds file URLs when files are on local disk |
+| `S3_PUBLIC_URL` | with `S3_ENDPOINT` | where files are served from: absolute r2.dev URL or custom domain, no trailing slash |
+| `S3_FORCE_PATH_STYLE` | MinIO only | `true` for a bucket served under the host name |
+| `DESIGN_FILE_ORIGINS` | no | other origins the print package may download design files from, comma separated. The current and former buckets are allowed already |
+| `BACKEND_PUBLIC_URL` | production | absolute. Builds the SePay webhook address shown in the admin, and file URLs when files are on local disk |
+| `SEPAY_API_URL` | tests only | leave it out: the default is SePay's own API |
 | `RENDER_SERVICE_URL`, `RENDER_API_KEY` | preview | address and key of the render service |
 
 ### tshirt-store
@@ -33,6 +36,7 @@ starting; in development it prints a warning.
 | `NEXT_PUBLIC_MEDUSA_URL` | backend origin |
 | `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` | from the Medusa admin (Settings > Publishable API keys) |
 | `NEXT_PUBLIC_STORE_URL` | the store's own public origin: canonical links, sitemap, Open Graph |
+| `NEXT_PUBLIC_ADMIN_ORIGINS` | optional, read at build time: the admin's origins, for template previews when they differ from the backend's |
 | `RENDER_SERVICE_URL`, `RENDER_API_KEY` | server-side only, for `/api/preview` and `/api/mockups` |
 
 The store holds no storage credentials: uploads go to the backend.
@@ -42,7 +46,24 @@ The store holds no storage credentials: uploads go to the backend.
 `RENDER_API_KEY` (the service checks `X-Api-Key` on everything except `/health`). Bind it to a private
 network or `127.0.0.1`; only the store's server and the backend call it.
 
+## Files and payment, set up in the admin
+
+**Cài đặt > Lưu trữ file.** Enter the R2 or S3 bucket; it is tested before it is saved. The secret is stored encrypted and never
+shown again. Old files stay where they are: a former bucket (or `./static`) keeps serving the orders made with it, so do not
+delete or close it while those orders matter. Use a custom domain for the shop: r2.dev addresses are rate limited.
+
+**Cài đặt > Thanh toán.** Choose which of COD, deposit and full transfer the shop offers, the deposit percentage, and the bank
+account; then follow the steps there to connect SePay.
+
+- `POST /webhooks/sepay` must be reachable over HTTPS, and the proxy must pass its body on unchanged (it is signed)
+- The server's clock must be right (NTP): a signature older than five minutes is refused
+- The server needs outgoing access to `userapi.sepay.vn` for the reconciliation every 15 minutes
+- Press "Gửi thử" there and at my.sepay.vn, then make one small real transfer
+
 ## Building the backend image
+
+Outside Docker, build with `pnpm build` rather than `medusa build`: it also copies the pictures of the starting templates. Deploy the
+backend before the store. `medusa db:migrate` adds the seven starting templates once; deleted ones do not come back.
 
 `@tshirt-platform/shared` is a private GitHub Packages package, so the build needs a token that can read
 packages. It is passed as a build secret and never stored in a layer.
@@ -79,7 +100,9 @@ never saved. Known sizes and colours get their catalogue order. Check products w
 - [ ] `JWT_SECRET` and `COOKIE_SECRET` generated (32+ characters), different per environment
 - [ ] CORS lists only the real store and admin origins
 - [ ] Bucket created; API token limited to that bucket; public access on (r2.dev for testing, a custom domain for production)
-- [ ] `DESIGN_FILE_ORIGINS` contains the bucket's public origin
+- [ ] Cài đặt > Lưu trữ file: "Kiểm tra kết nối" passes
+- [ ] Exports made before this version deleted from the bucket's `uploads/`: they were readable by anyone with the address
+- [ ] Cài đặt > Thanh toán filled in, both test buttons pass, one small real transfer arrives on its order
 - [ ] `RENDER_API_KEY` set on both the render service and its callers; the service is not reachable from the internet
 - [ ] Backend behind exactly one reverse proxy that sets `X-Forwarded-For` (Medusa trusts one hop). With none, or two, the rate limiters see the wrong address
 - [ ] `medusa db:migrate` run; `pnpm seed` only on a new empty database

@@ -30,9 +30,9 @@ Checkout page — shipping form, payment, order completion.
 - [ ] Data source: `provinces.open-api.vn/api/v2` qua route `/api/address/*` của store (cache 1 ngày)
 
 ### FE07.3 — Payment Method Selection
-- [ ] Radio group: COD / VNPay
+- [ ] Radio group: COD / đặt cọc / chuyển khoản đủ, theo những cách cửa hàng bật
 - [ ] COD: default selected, icon + description
-- [ ] VNPay: logo + "Chuyển đến VNPay để thanh toán"
+- [ ] Đặt cọc: ghi rõ số tiền chuyển trước và số trả khi nhận
 - [ ] Payment method affects submission flow
 
 ### FE07.4 — Order Summary (Checkout)
@@ -54,11 +54,11 @@ Checkout page — shipping form, payment, order completion.
 - [ ] Loading overlay: "Đang xử lý đơn hàng..."
 - [ ] Error handling: toast + enable retry
 
-### FE07.6 — Checkout Submission (VNPay) — Future
-- [ ] Create VNPay payment session
-- [ ] Redirect to VNPay gateway
-- [ ] Handle callback: verify payment → complete cart
-- [ ] Error: payment failed → show retry
+### FE07.6 — Checkout Submission (chuyển khoản qua SePay)
+- [ ] Create payment session with `pp_sepay_deposit` or `pp_sepay_full`, complete the cart
+- [ ] Payment page `/orders/[id]/payment`: QR, account, amount and memo with copy buttons
+- [ ] Page follows the transfer: waiting, partly paid, paid, cancelled
+- [ ] Order whose answer was lost can still be reached
 
 ### FE07.7 — Success Page (`app/(store)/checkout/success/page.tsx`)
 - [ ] Success animation (checkmark, motion)
