@@ -267,6 +267,7 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 
 - [x] DP06.4 — Thay bằng gói mockup nhiều lớp: tải ảnh, khoanh vùng sửa, chỉnh lưới 4 × 3, duyệt
 - [x] DP06.5 — Đo chất lượng ảnh trước khi duyệt (độ nét ngực áo, nếp vải, vùng tối và cháy sáng, góc đứng, che ngực), soi gần ngực áo với mẫu thật
+- [x] DP06.6 — Tự cắt trọn áo đen trơn (trước đây bỏ sót đến nửa thân áo), thay ảnh nữ áo đen có sẵn bằng ảnh nét hơn
 
 ### DP07 — Save & Preview
 - [x] DP07.1 — Nút Lưu thiết kế, modal xem trước (ảnh mockup hoặc bản phẳng), xác nhận + upload
