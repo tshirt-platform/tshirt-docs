@@ -11,6 +11,8 @@ description: How the Fabric.js design editor works — scene units, print area, 
 |---|---|
 | Editor state, undo history, front/back | `lib/store/design.store.ts` |
 | Building, serialising and restoring a scene | `lib/canvas/scene.ts` |
+| Text with a curve, outline, block shadow, band or wear | `lib/canvas/lettering.ts` (Fabric class), `lettering-layout.ts`, `lettering-paint.ts` |
+| Ready-made designs | `lib/canvas/templates.ts`, `template-picture.ts` (small pictures of them) |
 | Print frame, clipping, bounds check | `lib/canvas/constraints.ts` |
 | Scene units, DPI, export region | `lib/print/editor-layout.ts` |
 | Garment, colours, sizes from the product | `lib/print/garment.ts` |
@@ -22,6 +24,11 @@ description: How the Fabric.js design editor works — scene units, print area, 
 
 - Import Fabric at run time with `await import("fabric")`, and types with `import type`. The editor needs
   a DOM and the library is large, so it must stay out of server code and the first page load.
+- All new text is a `Lettering`. Scenes hold it by class name, so run `await import("@/lib/canvas/lettering")` before
+  any `loadFromJSON`. Its extra properties are listed in `STYLE_PROPS`; one that is not there is lost on save and undo.
+  Text in older scenes is an `IText` without styles: ask `isLettering` first.
+- A template is a lock-up, not lines of plain text under one another: pieces of different sizes that sit in each
+  other, starting some 5 cm under the collar. `inksFor` changes colours that would vanish on a fabric.
 - The print area is not a constant. It is derived from the garment's measurements (`derivePrintArea` in
   `@tshirt-platform/shared`) and differs per product and side; always take it from the `layout`.
 - The scene is 800 units wide across the print area, with the area's top-left corner at the origin. Zoom is only
@@ -35,5 +42,7 @@ description: How the Fabric.js design editor works — scene units, print area, 
 - Uploaded pictures use `blob:` URLs, which die with the page. Store a scene with `uploadDesignScene` and read it
   with `fetchDesignScene`: they carry the pictures along and keep the file under the backend's 5 MB limit.
 - Content outside the print area or below 150 DPI gives a warning and does not block saving.
+- The preview is drawn twice: by the shader in `lib/mockup/shader.ts` and by `app/compose.py` in `tshirt-render`. Change
+  both, constants included, raise `COMPOSE_VERSION`, and compare the two pictures. The knit tile is pinned by a test on each side.
 - Test reopening a design in a fresh browser profile, with the `tshirt.design-draft.v1.<productId>` or
   `tshirt_cart_id` key copied into its `localStorage`. A reload can show cached pictures.
