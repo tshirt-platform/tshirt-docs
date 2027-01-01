@@ -60,6 +60,11 @@ account; then follow the steps there to connect SePay.
 - The server needs outgoing access to `userapi.sepay.vn` for the reconciliation every 15 minutes, and to `vietqr.app` for the QR picture
 - Press "Gửi thử" there and at my.sepay.vn, then make one small real transfer
 
+**Cài đặt > Tạo ảnh AI.** Optional, and off until a service and its key are saved there. Only a stand-in for development exists so
+far and production leaves it out, so the tool cannot be switched on there yet. Every picture will cost the shop money: the daily
+number for the whole shop is what caps the bill, since the limit per customer can be got round. What customers typed and the
+pictures are removed after a week; a design keeps its own copy.
+
 ## Building the backend image
 
 Outside Docker, build with `pnpm build` rather than `medusa build`: it also copies the pictures of the starting templates. Deploy the
