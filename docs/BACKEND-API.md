@@ -170,7 +170,8 @@ made for the method the order was placed with, then the product's own, then `dtf
 Customers only ever get a small AI picture. It is drawn again at print size here, by `POST /sharpen` of `tshirt-render`, before the
 files are made: up to eight per side, about 20 seconds each, one at a time for the whole shop, for `SHARPEN_SECONDS` at most. The
 package comes either way, and a second download goes on where the first stopped; the work order warns with `not_sharpened` (at least one picture is as small as it was), `lettering_unsure` (compare the lettering on top of it with
-the proof) or `scene_unreadable` (the design's scene could not be read, so nobody checked).
+the proof), `outline_soft` (sharp inside, but its outline lies on or under something else and stayed as it was; another download does not help) or
+`scene_unreadable` (the design's scene could not be read, so nobody checked).
 
 `spec.json` is version 2.0. `print_size_mm` and `placement` describe **the ink itself**, not the frame it was designed
 in; the frame is under `frame`. `below_collar_mm` is measured from the collar edge (a bag's top edge), `top_offset_mm`
