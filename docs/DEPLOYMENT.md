@@ -17,7 +17,7 @@ starting; in development it prints a warning.
 | `ADMIN_SESSION_TTL_HOURS` | no | admin login lifetime in hours, default 10. Sliding once set. Sessions are kept in Redis, so they survive a backend restart. Development may use up to 720 (e.g. 336); production refuses more than 24 |
 | `JWT_SECRET`, `COOKIE_SECRET` | production | at least 32 characters, not a placeholder. Generate with `openssl rand -hex 32` |
 | `STORE_CORS`, `ADMIN_CORS`, `AUTH_CORS` | yes | comma-separated origins. Production refuses `*` and `localhost` |
-| `SETTINGS_ENCRYPTION_KEY` | no | encrypts the bucket and SePay keys entered in the admin. As strong as `JWT_SECRET`; a weak one stops production. Falls back to `JWT_SECRET`. Changing the one in use means entering those keys again, and makes the exports of the last day unreadable |
+| `SETTINGS_ENCRYPTION_KEY` | no | encrypts the bucket, SePay, OpenAI and Turnstile keys entered in the admin. As strong as `JWT_SECRET`; a weak one stops production. Falls back to `JWT_SECRET`. Changing the one in use means entering those keys again, and makes the exports of the last day unreadable |
 | `S3_BUCKET_NAME` | no | the bucket is normally chosen in the admin (Cài đặt > Lưu trữ file), which wins over this variable. The `S3_*` and `AWS_*` ones are the fallback. With neither, production refuses uploads |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | with a bucket | R2 API token scoped to the bucket, Object Read & Write (listing is needed for the clean-up) |
 | `AWS_REGION` | with a bucket | `auto` for R2 |
@@ -28,6 +28,7 @@ starting; in development it prints a warning.
 | `BACKEND_PUBLIC_URL` | production | absolute. Builds the SePay webhook address shown in the admin, and file URLs when files are on local disk |
 | `SEPAY_API_URL` | tests only | leave it out: the default is SePay's own API |
 | `RENDER_SERVICE_URL`, `RENDER_API_KEY` | preview | address and key of the render service |
+| `SHARPEN_SECONDS` | no | how long a print package waits for its AI pictures, 5 to 600, default 40. See Cài đặt > Tạo ảnh AI below |
 
 ### tshirt-store
 
@@ -70,6 +71,11 @@ a week; a design keeps its own copy.
 - The bot check is Cloudflare Turnstile: create a widget for the store's domain and paste its two keys on the same page
 - Deploy `tshirt-render` together with the backend. Without its `/sharpen`, AI pictures are printed as small as they were drawn. It needs
   some 1.5 GB of memory for one print of 35 x 50 cm, on top of what it uses for previews
+- `SHARPEN_SECONDS` on the backend (default 40, 5 to 600) is how long one package waits for AI pictures, about 20 seconds each on four
+  cores. What is not ready then is printed small and the work order says so: wait a minute and download again. The renderer keeps finished
+  pictures for an hour, so the next download gets further
+- Give `/admin/print-orders/` a read timeout of 180 seconds in the proxy (`proxy_read_timeout 180s` in nginx). Behind Cloudflare, which
+  gives up after about 100 seconds, set `SHARPEN_SECONDS=30`
 - What a customer types goes to OpenAI: say so in the shop's privacy text
 - Before opening it to customers, draw some pictures from Vietnamese descriptions and print one on a shirt
 
