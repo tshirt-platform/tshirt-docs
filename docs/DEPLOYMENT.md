@@ -62,8 +62,8 @@ account; then follow the steps there to connect SePay.
 - Press "Gửi thử" there and at my.sepay.vn, then make one small real transfer
 
 **Cài đặt > Tạo ảnh AI.** Optional, and off until the OpenAI key is saved there and the tool is switched on. Every picture costs the
-shop money (about $0.0255 at the smallest size, January 2027): the daily number for the whole shop is what caps the bill, since the
-limit per customer can be got round. One network gets at most 30% of it. What customers typed and the pictures are removed after
+shop money (about $0.0255 at the lowest quality, $0.0535 at the highest, January 2027): the daily number for the whole shop is what caps the bill, since the
+limit per customer can be got round. One network gets at most 30% of it, or what one customer may have in a day if that is more. What customers typed and the pictures are removed after
 a week; a design keeps its own copy.
 
 - Set a monthly spend limit in the OpenAI account as well, and keep credit on it: without credit the tool rests for everyone
@@ -73,10 +73,10 @@ a week; a design keeps its own copy.
   some 1.5 GB of memory for one print of 35 x 50 cm, on top of what it uses for previews
 - `SHARPEN_SECONDS` on the backend (default 40, 5 to 600) is how long one package waits for AI pictures, about 20 seconds each on four
   cores. What is not ready then is printed small and the work order says so: wait a minute and download again. The renderer keeps finished
-  pictures for an hour, so the next download gets further
+  pictures in memory for up to an hour, so the next download gets further
 - Give `/admin/print-orders/` a read timeout of 180 seconds in the proxy (`proxy_read_timeout 180s` in nginx). Behind Cloudflare, which
-  gives up after about 100 seconds, set `SHARPEN_SECONDS=30`
-- What a customer types goes to OpenAI: say so in the shop's privacy text
+  gives up after about 100 seconds, set `SHARPEN_SECONDS=30`. With a higher `SHARPEN_SECONDS`, allow that plus 140 seconds
+- What a customer types goes to OpenAI, with a random id of their browser: say so in the shop's privacy text
 - Before opening it to customers, draw some pictures from Vietnamese descriptions and print one on a shirt
 
 ## Building the backend image
