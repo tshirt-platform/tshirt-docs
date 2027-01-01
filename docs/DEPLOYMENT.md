@@ -79,6 +79,22 @@ a week; a design keeps its own copy.
 - What a customer types goes to OpenAI, with a random id of their browser: say so in the shop's privacy text
 - Before opening it to customers, draw some pictures from Vietnamese descriptions and print one on a shirt
 
+**Nội dung.** Name, logo, colours, contact, menus, home page, pages and every text of the store. `STORE_CORS` must hold the store's public address:
+the text page asks the store for its list of texts. Fill in and publish the drafts for returns, delivery and terms before selling, and
+check the privacy page: it describes what this application keeps.
+
+**Cài đặt > Email.** SMTP account of Gmail, Resend, Brevo or any other server. Off until it is switched on, which needs a login that works.
+
+- The server needs outgoing SMTP, port 465 or 587. Some hosts block it; in production only ports 25, 465, 587 and 2525 and public hosts are
+  accepted. `SMTP_PRIVATE_HOSTS=true` lifts these checks, for a mail server of your own inside the network
+- Set SPF and DKIM for the sender's domain, or emails land in spam
+- Links use the store's address from `STORE_CORS`, or the one given on that page
+- A database copied to another server keeps the switch on: switch it off on copies
+
+**Cài đặt > Lưu trữ file > clean-up.** Off by default. Removes designs that no order, print job or cart uses after the chosen number of days; look at
+the preview first. In production it needs a public `BACKEND_PUBLIC_URL`, only runs at the address where it was switched on, and its storage key must be allowed to list and delete.
+Never share a bucket between the live shop and a test server.
+
 ## Building the backend image
 
 Outside Docker, build with `pnpm build` rather than `medusa build`: it also copies the pictures of the starting templates. Deploy the

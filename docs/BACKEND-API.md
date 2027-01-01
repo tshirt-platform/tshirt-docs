@@ -95,6 +95,21 @@ qr_url}` is `null` when nothing is to be paid. `404` for an order not paid by tr
 The storefront puts the deposit percentage the customer saw in the cart metadata as `deposit_percent`; completing the cart is refused
 when the shop has changed it since.
 
+### Site content
+- `GET /store/site` -> `{ site }`: brand, status, contact, seo, menus, delivery, home sections, design tool settings, changed texts and the published pages.
+  Half a minute of caching in the store on top of the 20 seconds here
+- `GET /store/pages/:slug` -> `{ page: { slug, title, body, seo_title, seo_description, updated_at } }`, `body` in markdown; `404` while unpublished
+- `GET /store/site-files/:name`, or `/site-files/:name` without a publishable key: an uploaded picture
+
+### Discounts
+- `GET /store/quantity-discounts`: the rows that are on
+- `POST /store/carts/:id/discount-code` with `{ "code": "SALE10" }` puts a code on the cart, `DELETE` takes it off. 20 tries per 10 minutes and network.
+  Medusa's own cart routes refuse `promo_codes`
+
+### Refusals
+What a customer may meet is refused with `{ code, message, values? }`. The store shows its own, editable text for a code it knows and the
+message otherwise. Codes are never renamed.
+
 ## Webhook: SePay
 
 `POST /webhooks/sepay` receives bank transactions. Signed with `X-SePay-Signature: sha256=HMAC(key, "{timestamp}.{body}")` and
@@ -231,6 +246,20 @@ font goes in both `DESIGN_FONTS` (store) and `TEMPLATE_FONTS` (backend).
 The print board counts these orders under `waiting_payment`, and orders with money to give back under `to_return`. `payment.unrecorded`
 says that money arrived which Medusa had no place for, after an order was edited. Moving one on answers `400` until its money has arrived; `cod_total` is
 what is left to collect on delivery.
+
+## Admin: content, discounts and emails
+
+| Method | Route | Action |
+|---|---|---|
+| GET, PUT | `/admin/site`, `/admin/site/:group` | Settings of the "Nội dung" pages; saving an outdated form answers `409` |
+| GET, PUT | `/admin/site/texts` | Interface texts: the store's catalog and the shop's own wordings |
+| POST | `/admin/site/files?use=logo\|favicon\|share\|content` | Upload a picture (raw body) |
+| GET, POST, DELETE, PUT | `/admin/content-pages[/:id]`, `/order` | Pages and their order |
+| GET, POST | `/admin/quantity-discounts` | Rows "from N pieces: P%" |
+| GET, POST | `/admin/emails/settings`, POST `/check`, `/preview`, `/try` | Mail server and the wording of each email |
+| GET, POST | `/admin/emails/log`, `/log/:id/resend`, `/log/retry-failed` | What was sent, and sending it again |
+
+Discount codes are made on Medusa's own Promotions page; see `CLAUDE.md` in tshirt-backend.
 
 ## Admin: mockup packages
 
