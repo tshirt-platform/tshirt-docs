@@ -266,9 +266,9 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 ### DP11 — Tạo ảnh bằng AI
 - [x] DP11.1 — Backend: nhận mô tả, vẽ nền, giới hạn theo ngày, theo khách và theo mạng, dọn ảnh sau một tuần
 - [x] DP11.2 — Admin Cài đặt > Tạo ảnh AI: khoá, cỡ ảnh, giới hạn, số ảnh và chi phí đã dùng
-- [x] DP11.3 — Store: công cụ "Vẽ AI" trong trình thiết kế (mới có dịch vụ giả, trên server thật tự ẩn)
-- [ ] DP11.4 — Chọn dịch vụ tạo ảnh và nối vào `src/lib/ai-pictures/providers.ts`
-- [ ] DP11.5 — Tạo thử vài chục ảnh bằng mô tả tiếng Việt, xem chất lượng in trước khi mở cho khách
+- [x] DP11.3 — Store: công cụ "Vẽ AI" trong trình thiết kế (tự ẩn cho tới khi bật trong admin)
+- [x] DP11.4 — Nối OpenAI, làm nét ảnh AI lúc tạo gói in, giới hạn theo mạng mỗi ngày, chặn bot bằng Cloudflare Turnstile
+- [ ] DP11.5 — Tạo thử vài chục ảnh bằng mô tả tiếng Việt, in thử một áo trước khi mở cho khách
 
 ---
 
