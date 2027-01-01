@@ -263,6 +263,13 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 - [ ] DP10.7 — Nối tài khoản SePay thật, chuyển thử một khoản nhỏ, quét QR bằng app ngân hàng
 - [ ] DP10.8 — Dựng staging, thử trên điện thoại thật
 
+### DP11 — Tạo ảnh bằng AI
+- [x] DP11.1 — Backend: nhận mô tả, vẽ nền, giới hạn theo ngày, theo khách và theo mạng, dọn ảnh sau một tuần
+- [x] DP11.2 — Admin Cài đặt > Tạo ảnh AI: khoá, cỡ ảnh, giới hạn, số ảnh và chi phí đã dùng
+- [x] DP11.3 — Store: công cụ "Vẽ AI" trong trình thiết kế (mới có dịch vụ giả, trên server thật tự ẩn)
+- [ ] DP11.4 — Chọn dịch vụ tạo ảnh và nối vào `src/lib/ai-pictures/providers.ts`
+- [ ] DP11.5 — Tạo thử vài chục ảnh bằng mô tả tiếng Việt, xem chất lượng in trước khi mở cho khách
+
 ---
 
 ### Parallel Tracks
@@ -280,8 +287,8 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 |---|---|---|
 | Backend (BE01–BE06) | 6 | 39 |
 | Frontend (FE01–FE09) | 9 | 71 |
-| Design pipeline (DP01–DP10) | 10 | 42 |
-| **Total** | **25** | **152** |
+| Design pipeline (DP01–DP11) | 11 | 47 |
+| **Total** | **26** | **157** |
 
 | Phase | Tasks | Description |
 |---|---|---|
@@ -291,4 +298,4 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 | Phase 4 | FE04, FE05 | Design editor — core feature |
 | Phase 5 | FE06, FE07 | Checkout — cart, payment |
 | Phase 6 | FE08, FE09, BE06 | Polish — tracking, UX, testing |
-| Phase 7 | DP01–DP10 | Design pipeline — print area, mockups, print files, storage, templates, payment |
+| Phase 7 | DP01–DP11 | Design pipeline — print area, mockups, print files, storage, templates, payment, AI pictures |

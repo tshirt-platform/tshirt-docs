@@ -66,6 +66,18 @@ The shop's ready-made designs for a product (all of them without `product_id`). 
 `200 { "design_templates": [{ id, name, kind, cloth, lines, picture, thumb_version }] }`. `lines` is set for lettering, `picture
 {width, height, version}` for pictures. The files are at `GET /store/design-templates/:id/picture?v=` and `/thumb?v=`.
 
+### AI pictures
+
+`GET /store/ai-pictures` answers `{offered, per_request}`. `offered` is false until the shop has set up a service, and the
+editor then hides the tool.
+
+`POST /store/ai-pictures` with `{request_key, visitor, prompt, cloth}` (two UUIDs, 3-300 characters, `light` or `dark`) starts drawing and answers 202 with
+`{job: {id, status, pictures, message}}`. The same `request_key` finds the first job again and draws nothing new.
+400 is a description that cannot be used, 429 a limit, 503 a tool that is switched off. `message` is in Vietnamese, for the customer.
+
+`GET /store/ai-pictures/:id` tells how the job is doing (`running`, `done`, `failed`). When it is done, the PNG files are at
+`/store/ai-pictures/:id/0`, `/1` and so on, for a week (300 reads per address in 10 minutes).
+
 ### `GET /store/payment-options`
 
 `200 { "payment_options": [{ id: cod|deposit|full, provider_id, percent }] }`: the ways to pay the shop has switched on.
@@ -188,6 +200,14 @@ original file and claims no size.
 An empty product list means every product. Lettering has 1 to 8 lines: `text` (1-60), `font`, `color`, `width` (60-800), `y` (40-800), and
 optionally `outline`, `block`, `band`, `x` (±360), `maxHeight` (20-800), `curve` (±100), `spacing` (0-300), `angle` (±90), `worn`. A new
 font goes in both `DESIGN_FONTS` (store) and `TEMPLATE_FONTS` (backend).
+
+## Admin: AI pictures
+
+| Method | Route | What |
+|---|---|---|
+| GET | `/admin/ai-pictures/settings` | settings, services, pictures and cost of today and this month; of a key only how it ends |
+| POST | `/admin/ai-pictures/settings` | `{enabled, provider, quality, per_request, shop_daily, customer_daily, key?}`. Leave `key` out to keep it, `null` removes it |
+| POST | `/admin/ai-pictures/check` | `{provider, key?}`: tries the key, makes no picture and saves nothing |
 
 ## Admin: bank transfers
 
