@@ -270,6 +270,17 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 - [x] DP11.4 — Nối OpenAI, làm nét ảnh AI lúc tạo gói in, giới hạn theo mạng mỗi ngày, chặn bot bằng Cloudflare Turnstile
 - [ ] DP11.5 — Tạo thử vài chục ảnh bằng mô tả tiếng Việt, in thử một áo trước khi mở cho khách
 
+### DP12 — Nội dung shop tự sửa, giảm giá, email
+- [x] DP12.1 — Admin Nội dung: thương hiệu, màu, mở bán, liên hệ, menu, trang chủ, trang tự tạo (markdown)
+- [x] DP12.2 — Từ điển chữ: mọi chữ khách thấy ở cửa hàng sửa được trong admin
+- [x] DP12.3 — Admin Nội dung > Trình thiết kế: màu mực, font, sản phẩm ở trang chủ; số lượng tối đa mỗi món
+- [x] DP12.4 — Mã giảm giá và giảm theo số lượng
+- [x] DP12.5 — Email cho khách và cho shop theo từng bước của đơn
+- [x] DP12.6 — Dọn file của thiết kế không thành đơn
+- [ ] DP12.7 — Shop điền và đăng các trang Đổi trả, Giao hàng, Điều khoản
+- [ ] DP12.8 — Nối tài khoản gửi thư thật, gửi thử tới Gmail và Outlook
+- [ ] DP12.9 — Nghiên cứu đặt áo nhóm (nhập bảng tên, số, size)
+
 ---
 
 ### Parallel Tracks
@@ -287,8 +298,8 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 |---|---|---|
 | Backend (BE01–BE06) | 6 | 39 |
 | Frontend (FE01–FE09) | 9 | 71 |
-| Design pipeline (DP01–DP11) | 11 | 47 |
-| **Total** | **26** | **157** |
+| Design pipeline (DP01–DP12) | 12 | 56 |
+| **Total** | **27** | **166** |
 
 | Phase | Tasks | Description |
 |---|---|---|
@@ -298,4 +309,4 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 | Phase 4 | FE04, FE05 | Design editor — core feature |
 | Phase 5 | FE06, FE07 | Checkout — cart, payment |
 | Phase 6 | FE08, FE09, BE06 | Polish — tracking, UX, testing |
-| Phase 7 | DP01–DP11 | Design pipeline — print area, mockups, print files, storage, templates, payment, AI pictures |
+| Phase 7 | DP01–DP12 | Design pipeline — print area, mockups, print files, storage, templates, payment, AI pictures, shop content, discounts, emails |
