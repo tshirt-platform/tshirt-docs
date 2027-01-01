@@ -92,7 +92,7 @@ check the privacy page: it describes what this application keeps.
 - A database copied to another server keeps the switch on: switch it off on copies
 
 **Cài đặt > Lưu trữ file > clean-up.** Off by default. Removes designs that no order, print job or cart uses after the chosen number of days; look at
-the preview first. It only runs at the `BACKEND_PUBLIC_URL` where it was switched on, and its storage key must be allowed to list and delete.
+the preview first. In production it needs a public `BACKEND_PUBLIC_URL`, only runs at the address where it was switched on, and its storage key must be allowed to list and delete.
 Never share a bucket between the live shop and a test server.
 
 ## Building the backend image
