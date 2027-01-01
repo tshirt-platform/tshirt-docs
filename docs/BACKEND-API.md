@@ -68,12 +68,14 @@ The shop's ready-made designs for a product (all of them without `product_id`). 
 
 ### AI pictures
 
-`GET /store/ai-pictures` answers `{offered, per_request}`. `offered` is false until the shop has set up a service, and the
-editor then hides the tool.
+`GET /store/ai-pictures` answers `{offered, per_request, bot_check}`. `offered` is false until the shop has set up a service and
+switched it on, and the editor then hides the tool. `bot_check` is the site key of Cloudflare Turnstile, or `null` without that check.
 
-`POST /store/ai-pictures` with `{request_key, visitor, prompt, cloth}` (two UUIDs, 3-300 characters, `light` or `dark`) starts drawing and answers 202 with
+`POST /store/ai-pictures` with `{request_key, visitor, prompt, cloth, bot_token?}` (two UUIDs, 3-300 characters, `light` or `dark`,
+Turnstile's token while that check is on) starts drawing and answers 202 with
 `{job: {id, status, pictures, message}}`. The same `request_key` finds the first job again and draws nothing new.
-400 is a description that cannot be used, 429 a limit, 503 a tool that is switched off. `message` is in Vietnamese, for the customer.
+400 is a description that cannot be used, 403 a failed bot check, 429 a limit or an earlier request still being drawn, 503 a tool that is
+switched off. `message` is in Vietnamese, for the customer.
 
 `GET /store/ai-pictures/:id` tells how the job is doing (`running`, `done`, `failed`). When it is done, the PNG files are at
 `/store/ai-pictures/:id/0`, `/1` and so on, for a week (300 reads per address in 10 minutes).
@@ -165,6 +167,11 @@ made for the method the order was placed with, then the product's own, then `dtf
 | `sublimation` | Artwork, already mirrored |
 | `vinyl` | One SVG of cutting lines per colour in millimetres, already mirrored, a composite to look at |
 
+Customers only ever get a small AI picture. It is drawn again at print size here, by `POST /sharpen` of `tshirt-render`, before the
+files are made: up to eight per side, about 20 seconds each, one call at a time for the whole shop. The package comes either
+way; the work order warns with `not_sharpened` (at least one picture is as small as it was), `lettering_unsure` (compare the lettering on top of it with
+the proof) or `scene_unreadable` (the design's scene could not be read, so nobody checked).
+
 `spec.json` is version 2.0. `print_size_mm` and `placement` describe **the ink itself**, not the frame it was designed
 in; the frame is under `frame`. `below_collar_mm` is measured from the collar edge (a bag's top edge), `top_offset_mm`
 from the highest shoulder point. `warnings` are `{code, value, problem, action}` with Vietnamese texts.
@@ -206,7 +213,7 @@ font goes in both `DESIGN_FONTS` (store) and `TEMPLATE_FONTS` (backend).
 | Method | Route | What |
 |---|---|---|
 | GET | `/admin/ai-pictures/settings` | settings, services, pictures and cost of today and this month; of a key only how it ends |
-| POST | `/admin/ai-pictures/settings` | `{enabled, provider, quality, per_request, shop_daily, customer_daily, key?}`. Leave `key` out to keep it, `null` removes it |
+| POST | `/admin/ai-pictures/settings` | `{enabled, provider, quality, per_request, shop_daily, customer_daily, bot_site_key, key?, bot_secret?}`. Leave `key` or `bot_secret` out to keep it, `null` removes it |
 | POST | `/admin/ai-pictures/check` | `{provider, key?}`: tries the key, makes no picture and saves nothing |
 
 ## Admin: bank transfers

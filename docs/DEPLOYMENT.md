@@ -60,10 +60,18 @@ account; then follow the steps there to connect SePay.
 - The server needs outgoing access to `userapi.sepay.vn` for the reconciliation every 15 minutes, and to `vietqr.app` for the QR picture
 - Press "Gửi thử" there and at my.sepay.vn, then make one small real transfer
 
-**Cài đặt > Tạo ảnh AI.** Optional, and off until a service and its key are saved there. Only a stand-in for development exists so
-far and production leaves it out, so the tool cannot be switched on there yet. Every picture will cost the shop money: the daily
-number for the whole shop is what caps the bill, since the limit per customer can be got round. What customers typed and the
-pictures are removed after a week; a design keeps its own copy.
+**Cài đặt > Tạo ảnh AI.** Optional, and off until the OpenAI key is saved there and the tool is switched on. Every picture costs the
+shop money (about $0.0255 at the smallest size, January 2027): the daily number for the whole shop is what caps the bill, since the
+limit per customer can be got round. One network gets at most 30% of it. What customers typed and the pictures are removed after
+a week; a design keeps its own copy.
+
+- Set a monthly spend limit in the OpenAI account as well, and keep credit on it: without credit the tool rests for everyone
+- The backend needs outgoing access to `api.openai.com`, and to `challenges.cloudflare.com` with the bot check; browsers load the latter too
+- The bot check is Cloudflare Turnstile: create a widget for the store's domain and paste its two keys on the same page
+- Deploy `tshirt-render` together with the backend. Without its `/sharpen`, AI pictures are printed as small as they were drawn. It needs
+  some 1.5 GB of memory for one print of 35 x 50 cm, on top of what it uses for previews
+- What a customer types goes to OpenAI: say so in the shop's privacy text
+- Before opening it to customers, draw some pictures from Vietnamese descriptions and print one on a shirt
 
 ## Building the backend image
 
