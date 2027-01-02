@@ -106,6 +106,17 @@ when the shop has changed it since.
 - `POST /store/carts/:id/discount-code` with `{ "code": "SALE10" }` puts a code on the cart, `DELETE` takes it off. 20 tries per 10 minutes and network.
   Medusa's own cart routes refuse `promo_codes`
 
+### Group orders
+Pieces ordered together carry `metadata.group` (`GroupMember` in `@tshirt-platform/shared`): `id` and `kind` of the group (`sizes`, `pictures`,
+`names`), the place `no` in it, and who it is for or what is printed (`member`, `print_name`, `print_number`).
+- `PUT /store/carts/:id/groups/:groupId` with `{ items: [{ variant_id, quantity, metadata }] }` puts a whole group in the cart in place of what it
+  had there. `400` with `group_broken` or `group_too_large`, `409` with `cart_closed`. Answers `{ id }`; read the cart again after it
+- `DELETE` on the same address takes the group out
+- Prices sent along are ignored. What a second side and a name add to a piece are settings of the shop (`selling` in `GET /store/site`) and are put
+  on every line by the server, in this route and in Medusa's own cart routes
+- Completing the cart is refused with `price_changed` when a fee changed meanwhile, and with `group_needs_deposit` when a large group is to be paid on
+  delivery while the shop has another way to pay
+
 ### Refusals
 What a customer may meet is refused with `{ code, message, values? }`. The store shows its own, editable text for a code it knows and the
 message otherwise. Codes are never renamed.
