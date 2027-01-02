@@ -279,7 +279,15 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 - [x] DP12.6 — Dọn file của thiết kế không thành đơn
 - [ ] DP12.7 — Shop điền và đăng các trang Đổi trả, Giao hàng, Điều khoản
 - [ ] DP12.8 — Nối tài khoản gửi thư thật, gửi thử tới Gmail và Outlook
-- [ ] DP12.9 — Nghiên cứu đặt áo nhóm (nhập bảng tên, số, size)
+- [x] DP12.9 — Nghiên cứu đặt áo nhóm (nhập bảng tên, số, size)
+
+### DP13 — Đặt áo nhóm (`docs/GROUP-ORDERS.md`)
+- [x] DP13.1 — Một thiết kế nhiều size, phí mặt thứ hai, nhóm lớn phải trả trước
+- [x] DP13.2 — Gói file cả đơn cho xưởng: bảng tổng, tem dán túi, danh sách CSV; lệnh in đi theo đơn đã sửa
+- [x] DP13.3 — Áo gia đình: mỗi người một hình, cùng chỗ in; áo trẻ em
+- [x] DP13.4 — Tên và số: dán từ Excel, xem từng áo, phí tên
+- [ ] DP13.5 — Shop đo áo trẻ em thật, đặt phí mặt thứ hai, sửa trang Đổi trả cho khớp
+- [ ] DP13.6 — Link cho từng người tự điền (chờ shop cần)
 
 ---
 
@@ -298,8 +306,8 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 |---|---|---|
 | Backend (BE01–BE06) | 6 | 39 |
 | Frontend (FE01–FE09) | 9 | 71 |
-| Design pipeline (DP01–DP12) | 12 | 56 |
-| **Total** | **27** | **166** |
+| Design pipeline (DP01–DP13) | 13 | 62 |
+| **Total** | **28** | **172** |
 
 | Phase | Tasks | Description |
 |---|---|---|
