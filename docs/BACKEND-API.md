@@ -96,7 +96,7 @@ The storefront puts the deposit percentage the customer saw in the cart metadata
 when the shop has changed it since.
 
 ### Site content
-- `GET /store/site` -> `{ site }`: brand, status, contact, seo, menus, delivery, home sections, design tool settings, changed texts and the published pages.
+- `GET /store/site` -> `{ site }`: brand, status, announcement (`{ text, link_label, link_href }` while it is to be shown, else `null`), contact, seo, menus, delivery, home sections, design tool settings, changed texts and the published pages.
   Half a minute of caching in the store on top of the 20 seconds here
 - `GET /store/pages/:slug` -> `{ page: { slug, title, body, seo_title, seo_description, updated_at } }`, `body` in markdown; `404` while unpublished
 - `GET /store/site-files/:name`, or `/site-files/:name` without a publishable key: an uploaded picture
@@ -104,13 +104,14 @@ when the shop has changed it since.
 ### Discounts
 - `GET /store/quantity-discounts`: the rows that are on
 - `POST /store/carts/:id/discount-code` with `{ "code": "SALE10" }` puts a code on the cart, `DELETE` takes it off. 20 tries per 10 minutes and network.
+  A cart below the smallest order of the code answers `400` `discount_minimum` with `values: { from, missing }`
   Medusa's own cart routes refuse `promo_codes`
 
 ### Group orders
 Pieces ordered together carry `metadata.group` (`GroupMember` in `@tshirt-platform/shared`): `id` and `kind` of the group (`sizes`, `pictures`,
 `names`), the place `no` in it, and who it is for or what is printed (`member`, `print_name`, `print_number`).
 - `PUT /store/carts/:id/groups/:groupId` with `{ items: [{ variant_id, quantity, metadata }] }` puts a whole group in the cart in place of what it
-  had there. `400` with `group_broken` or `group_too_large`, `409` with `cart_closed`. Answers `{ id }`; read the cart again after it
+  had there. `400` with `group_broken` or `group_too_large` (not for the kind `sizes`), `409` with `cart_closed`. Answers `{ id }`; read the cart again after it
 - `DELETE` on the same address takes the group out
 - Prices sent along are ignored. What a second side and a name add to a piece are settings of the shop (`selling` in `GET /store/site`) and are put
   on every line by the server, in this route and in Medusa's own cart routes
@@ -267,6 +268,7 @@ what is left to collect on delivery.
 | POST | `/admin/site/files?use=logo\|favicon\|share\|content` | Upload a picture (raw body) |
 | GET, POST, DELETE, PUT | `/admin/content-pages[/:id]`, `/order` | Pages and their order |
 | GET, POST | `/admin/quantity-discounts` | Rows "from N pieces: P%" |
+| GET, POST | `/admin/promotion-minimums/:id` | `{ minimum }`: the smallest order, in dong before discounts, a promotion counts for. 0 is none, `null` where it cannot be set |
 | GET, POST | `/admin/emails/settings`, POST `/check`, `/preview`, `/try` | Mail server and the wording of each email |
 | GET, POST | `/admin/emails/log`, `/log/:id/resend`, `/log/retry-failed` | What was sent, and sending it again |
 

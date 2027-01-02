@@ -280,6 +280,7 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 - [ ] DP12.7 — Shop điền và đăng các trang Đổi trả, Giao hàng, Điều khoản
 - [ ] DP12.8 — Nối tài khoản gửi thư thật, gửi thử tới Gmail và Outlook
 - [x] DP12.9 — Nghiên cứu đặt áo nhóm (nhập bảng tên, số, size)
+- [x] DP12.10 — Băng báo đầu trang, đơn tối thiểu cho mã, huỷ đơn trả lại lượt dùng mã
 
 ### DP13 — Đặt áo nhóm (`docs/GROUP-ORDERS.md`)
 - [x] DP13.1 — Một thiết kế nhiều size, phí mặt thứ hai, nhóm lớn phải trả trước
@@ -306,8 +307,8 @@ Editor → Preview → Export cho nhà in. `[x]` = đã code + có test; mục g
 |---|---|---|
 | Backend (BE01–BE06) | 6 | 39 |
 | Frontend (FE01–FE09) | 9 | 71 |
-| Design pipeline (DP01–DP13) | 13 | 62 |
-| **Total** | **28** | **172** |
+| Design pipeline (DP01–DP13) | 13 | 63 |
+| **Total** | **28** | **173** |
 
 | Phase | Tasks | Description |
 |---|---|---|
