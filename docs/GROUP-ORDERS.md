@@ -404,9 +404,11 @@ Nếu muốn đưa áo gia đình cho shop xem sớm nhất, làm giai đoạn 2
 | Khách mong hình to bằng nhau trong khi chỉ cùng vị trí | Màn hình cả nhóm vẽ đúng tỉ lệ, có nút cắt về cùng tỉ lệ |
 | Xưởng ép lệch | Con số to trên bảng tổng. In thử một áo mỗi cỡ khung và đo lại |
 
-## 12. Câu cần quyết
+## 12. Quyết định
 
-| # | Câu hỏi | Tôi khuyên |
+Đã chốt cả 10 câu theo phương án khuyên, ngày 02/01/2027.
+
+| # | Câu hỏi | Đã chốt |
 |---|---|---|
 | 1 | Áo bé và áo bố: cùng số cm từ cổ, hay thu theo cỡ áo? | **Thu theo cỡ áo**: 6, 5 và 4 cm. Trong cùng một mẫu áo thì mọi size bằng nhau tuyệt đối. Nếu muốn cùng số cm cho tất cả thì làm được, nhưng phải dùng khung áo bé 17 × 20 cm cho cả nhà |
 | 2 | Hình cao thấp khác nhau canh theo đâu? | **Cạnh trên** |
